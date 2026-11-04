@@ -1,0 +1,2393 @@
+{
+ "boards": {
+  "ctrl": {
+   "w": 160,
+   "h": 110,
+   "t": 1.6,
+   "pxPerMm": 10,
+   "texW": 1600,
+   "texH": 1100
+  },
+  "power": {
+   "w": 200,
+   "h": 140,
+   "t": 1.6,
+   "pxPerMm": 10,
+   "texW": 2000,
+   "texH": 1400
+  },
+  "decal": {
+   "w": 256,
+   "h": 396,
+   "t": 0,
+   "pxPerMm": 4,
+   "texW": 1024,
+   "texH": 1584
+  },
+  "typeplate": {
+   "w": 84,
+   "h": 56,
+   "t": 0,
+   "pxPerMm": 16,
+   "texW": 1344,
+   "texH": 896
+  }
+ },
+ "rows": {
+  "ctrl": [
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     -72,
+     47,
+     3.2
+    ]
+   },
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     72,
+     47,
+     3.2
+    ]
+   },
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     -72,
+     -47,
+     3.2
+    ]
+   },
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     72,
+     -47,
+     3.2
+    ]
+   },
+   {
+    "kind": "comp",
+    "id": "U1",
+    "p": [
+     -18,
+     6,
+     28,
+     28,
+     2.2
+    ],
+    "extra": "bga"
+   },
+   {
+    "kind": "comp",
+    "id": "U2",
+    "p": [
+     -54,
+     10,
+     16,
+     22,
+     1.6
+    ],
+    "extra": "bga"
+   },
+   {
+    "kind": "comp",
+    "id": "U3",
+    "p": [
+     -18,
+     -28,
+     16,
+     18,
+     1.4
+    ],
+    "extra": "bga"
+   },
+   {
+    "kind": "comp",
+    "id": "U4",
+    "p": [
+     28,
+     -20,
+     10,
+     10,
+     0.9
+    ],
+    "extra": "qfn"
+   },
+   {
+    "kind": "comp",
+    "id": "U5",
+    "p": [
+     22,
+     30,
+     8,
+     8,
+     0.9
+    ],
+    "extra": "qfn"
+   },
+   {
+    "kind": "comp",
+    "id": "T1",
+    "p": [
+     32,
+     -39,
+     14,
+     10,
+     5.5
+    ],
+    "extra": "soic"
+   },
+   {
+    "kind": "comp",
+    "id": "Y1",
+    "p": [
+     -42,
+     -24,
+     11,
+     5,
+     3.5
+    ],
+    "extra": "xtal"
+   },
+   {
+    "kind": "comp",
+    "id": "L1",
+    "p": [
+     10,
+     30,
+     5,
+     5,
+     3
+    ],
+    "extra": "ind"
+   },
+   {
+    "kind": "comp",
+    "id": "C1",
+    "p": [
+     40,
+     28,
+     8,
+     8,
+     11
+    ],
+    "extra": "elco"
+   },
+   {
+    "kind": "comp",
+    "id": "J1",
+    "p": [
+     52,
+     -44,
+     16,
+     21,
+     13.5
+    ],
+    "extra": "rj45"
+   },
+   {
+    "kind": "comp",
+    "id": "J3",
+    "p": [
+     -25,
+     -50,
+     40,
+     6,
+     5
+    ],
+    "extra": "hdr_w"
+   },
+   {
+    "kind": "comp",
+    "id": "J4",
+    "p": [
+     62,
+     28.38,
+     8,
+     20.92,
+     8.5
+    ],
+    "extra": "hdr_k"
+   },
+   {
+    "kind": "comp",
+    "id": "J7",
+    "p": [
+     62,
+     5.46,
+     8,
+     10.76,
+     8.5
+    ],
+    "extra": "hdr_w"
+   },
+   {
+    "kind": "comp",
+    "id": "LED1",
+    "p": [
+     -70,
+     -44,
+     5,
+     2.6,
+     1.4
+    ],
+    "extra": "led"
+   },
+   {
+    "kind": "comp",
+    "id": "LED2",
+    "p": [
+     -70,
+     -50,
+     5,
+     2.6,
+     1.4
+    ],
+    "extra": "led"
+   },
+   {
+    "kind": "pin",
+    "id": "J4.0",
+    "p": [
+     62,
+     36
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "J4.1",
+    "p": [
+     62,
+     30.92
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "J4.2",
+    "p": [
+     62,
+     25.84
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "J4.3",
+    "p": [
+     62,
+     20.76
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "J7.0",
+    "p": [
+     62,
+     8
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "J7.1",
+    "p": [
+     62,
+     2.92
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -36,
+     16,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -36,
+     12,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -36,
+     8,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -36,
+     4,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -36,
+     0,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     0,
+     16,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     0,
+     10,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     0,
+     4,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     0,
+     -2,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -6,
+     -10,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -30,
+     -10,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     8,
+     -14,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     16,
+     -8,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     16,
+     -14,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     20,
+     -30,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     28,
+     -8,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -50,
+     -8,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -58,
+     -8,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -66,
+     2,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -66,
+     10,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -66,
+     18,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -8,
+     40,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -2,
+     40,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     4,
+     40,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "label",
+    "id": "VOLTARIS VCB-200 REV C",
+    "p": [
+     -76,
+     50,
+     3.8
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "U1 i.MX6ULL",
+    "p": [
+     -18,
+     23,
+     2.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "U2 DDR",
+    "p": [
+     -54,
+     24,
+     2.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "U3 eMMC",
+    "p": [
+     -18,
+     -39,
+     2.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "U4 PHY",
+    "p": [
+     28,
+     -27,
+     2.2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "Y1",
+    "p": [
+     -42,
+     -29,
+     2.2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "J4 UART",
+    "p": [
+     62,
+     42,
+     3.4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "GND",
+    "p": [
+     68,
+     36,
+     2.8
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "TX",
+    "p": [
+     68,
+     30.92,
+     2.8
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "RX",
+    "p": [
+     68,
+     25.84,
+     2.8
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "3V3",
+    "p": [
+     68,
+     20.76,
+     2.8
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "J7 5V IN",
+    "p": [
+     62,
+     15.5,
+     3.4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "+",
+    "p": [
+     68,
+     8,
+     3.4
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "-",
+    "p": [
+     68,
+     2.92,
+     3.4
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "LED1 PWR",
+    "p": [
+     -66,
+     -44,
+     2.4
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "LED2 HB",
+    "p": [
+     -66,
+     -50,
+     2.4
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "J3 TO PWR BOARD",
+    "p": [
+     -1,
+     -50,
+     2.2
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "RJ45 ETH",
+    "p": [
+     52,
+     -29,
+     2.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "C1",
+    "p": [
+     40,
+     34.5,
+     2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "L1",
+    "p": [
+     10,
+     34.5,
+     2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "U5",
+    "p": [
+     22,
+     35,
+     2
+    ],
+    "extra": "center"
+   }
+  ],
+  "power": [
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     -93,
+     63,
+     3.4
+    ]
+   },
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     93,
+     63,
+     3.4
+    ]
+   },
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     -93,
+     -63,
+     3.4
+    ]
+   },
+   {
+    "kind": "hole",
+    "id": "mount",
+    "p": [
+     93,
+     -63,
+     3.4
+    ]
+   },
+   {
+    "kind": "comp",
+    "id": "TB1",
+    "p": [
+     -46,
+     50,
+     84,
+     22,
+     20
+    ],
+    "extra": "terminal"
+   },
+   {
+    "kind": "comp",
+    "id": "CT1",
+    "p": [
+     -76,
+     14,
+     29,
+     8,
+     29
+    ],
+    "extra": "ct"
+   },
+   {
+    "kind": "comp",
+    "id": "CT2",
+    "p": [
+     -46,
+     14,
+     29,
+     8,
+     29
+    ],
+    "extra": "ct"
+   },
+   {
+    "kind": "comp",
+    "id": "CT3",
+    "p": [
+     -16,
+     14,
+     29,
+     8,
+     29
+    ],
+    "extra": "ct"
+   },
+   {
+    "kind": "comp",
+    "id": "K1",
+    "p": [
+     -46,
+     -30,
+     60,
+     34,
+     36
+    ],
+    "extra": "contactor"
+   },
+   {
+    "kind": "comp",
+    "id": "K2",
+    "p": [
+     -6,
+     -30,
+     16,
+     20,
+     15
+    ],
+    "extra": "relay"
+   },
+   {
+    "kind": "comp",
+    "id": "K3",
+    "p": [
+     12,
+     -30,
+     16,
+     20,
+     15
+    ],
+    "extra": "relay"
+   },
+   {
+    "kind": "comp",
+    "id": "PSU",
+    "p": [
+     68,
+     38,
+     50,
+     30,
+     22
+    ],
+    "extra": "psumod"
+   },
+   {
+    "kind": "comp",
+    "id": "C1",
+    "p": [
+     68,
+     -6,
+     22,
+     22,
+     32
+    ],
+    "extra": "elco"
+   },
+   {
+    "kind": "comp",
+    "id": "RV1",
+    "p": [
+     24,
+     8,
+     14,
+     14,
+     6
+    ],
+    "extra": "varistor"
+   },
+   {
+    "kind": "comp",
+    "id": "J2",
+    "p": [
+     20,
+     63,
+     40,
+     6,
+     5
+    ],
+    "extra": "hdr_w"
+   },
+   {
+    "kind": "comp",
+    "id": "LED3",
+    "p": [
+     70,
+     62,
+     5,
+     2.6,
+     1.4
+    ],
+    "extra": "led"
+   },
+   {
+    "kind": "pin",
+    "id": "TB1.L1",
+    "p": [
+     -78,
+     50
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "TB1.L2",
+    "p": [
+     -62,
+     50
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "TB1.L3",
+    "p": [
+     -46,
+     50
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "TB1.N",
+    "p": [
+     -30,
+     50
+    ]
+   },
+   {
+    "kind": "pin",
+    "id": "TB1.PE",
+    "p": [
+     -14,
+     50
+    ]
+   },
+   {
+    "kind": "ring",
+    "id": "CT1",
+    "p": [
+     -76,
+     14,
+     29,
+     8
+    ]
+   },
+   {
+    "kind": "ring",
+    "id": "CT2",
+    "p": [
+     -46,
+     14,
+     29,
+     8
+    ]
+   },
+   {
+    "kind": "ring",
+    "id": "CT3",
+    "p": [
+     -16,
+     14,
+     29,
+     8
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     30,
+     20,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     34,
+     20,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     38,
+     20,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     30,
+     -4,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     34,
+     -12,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     40,
+     -6,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     44,
+     -14,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     0,
+     40,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     6,
+     40,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     12,
+     44,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -8,
+     6,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     -8,
+     0,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     2,
+     6,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     2,
+     -4,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     24,
+     -14,
+     2,
+     1.25,
+     90
+    ]
+   },
+   {
+    "kind": "smd",
+    "id": "smd",
+    "p": [
+     28,
+     -24,
+     2,
+     1.25,
+     0
+    ]
+   },
+   {
+    "kind": "label",
+    "id": "VPB-22 REV B",
+    "p": [
+     -84,
+     -62,
+     4.5
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "L1",
+    "p": [
+     -78,
+     36,
+     3.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "L2",
+    "p": [
+     -62,
+     36,
+     3.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "L3",
+    "p": [
+     -46,
+     36,
+     3.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "N",
+    "p": [
+     -30,
+     36,
+     3.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "PE",
+    "p": [
+     -14,
+     36,
+     3.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "TB1 MAINS IN",
+    "p": [
+     -46,
+     66,
+     2.6
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "CT1",
+    "p": [
+     -76,
+     -3,
+     3.4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "CT2",
+    "p": [
+     -46,
+     -3,
+     3.4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "CT3",
+    "p": [
+     -16,
+     -3,
+     3.4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "K1 CONTACTOR",
+    "p": [
+     -46,
+     -53,
+     3.2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "K2",
+    "p": [
+     -6,
+     -44,
+     2.4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "K3",
+    "p": [
+     12,
+     -44,
+     2.4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "PSU",
+    "p": [
+     68,
+     20,
+     4
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "230VAC > 12VDC",
+    "p": [
+     68,
+     15.5,
+     2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "C1 470u/450V",
+    "p": [
+     68,
+     -22.5,
+     2.2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "RV1",
+    "p": [
+     24,
+     0,
+     2.2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "J2 TO CTRL BOARD",
+    "p": [
+     20,
+     57.5,
+     2.2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "label",
+    "id": "MAINS",
+    "p": [
+     74,
+     62,
+     2.4
+    ],
+    "extra": "left"
+   },
+   {
+    "kind": "label",
+    "id": "LED3",
+    "p": [
+     70,
+     58.5,
+     2
+    ],
+    "extra": "center"
+   },
+   {
+    "kind": "warn",
+    "id": "DANGER 400 VAC",
+    "p": [
+     73,
+     -48,
+     36,
+     34
+    ]
+   }
+  ],
+  "decal": [
+   {
+    "kind": "item",
+    "id": "wordmark",
+    "p": [
+     0,
+     1405,
+     22
+    ],
+    "extra": "VOLTARIS"
+   },
+   {
+    "kind": "item",
+    "id": "product",
+    "p": [
+     0,
+     1372,
+     8
+    ],
+    "extra": "HomeCharge AC22"
+   },
+   {
+    "kind": "item",
+    "id": "led_bar",
+    "p": [
+     0,
+     1340,
+     0
+    ],
+    "extra": "slot"
+   },
+   {
+    "kind": "item",
+    "id": "rfid",
+    "p": [
+     78,
+     1250,
+     36
+    ],
+    "extra": "contactless area"
+   },
+   {
+    "kind": "item",
+    "id": "socket_hole",
+    "p": [
+     0,
+     1118,
+     50
+    ],
+    "extra": "circle"
+   },
+   {
+    "kind": "origin",
+    "id": "decal",
+    "p": [
+     -128,
+     1448,
+     4
+    ]
+   }
+  ],
+  "typeplate": [
+   {
+    "kind": "info",
+    "id": "size",
+    "p": [
+     84,
+     56,
+     16
+    ]
+   }
+  ]
+ },
+ "groups": {
+  "world": [
+   0,
+   0,
+   0
+  ],
+  "cover": [
+   -130,
+   1250,
+   96
+  ],
+  "controlPcb": [
+   42,
+   1290,
+   58
+  ],
+  "powerPcb": [
+   -20,
+   1250,
+   12
+  ],
+  "breakerLever": [
+   -455,
+   1250,
+   63
+  ],
+  "uartAdapter": [
+   150,
+   901.5,
+   690
+  ],
+  "psu": [
+   265,
+   901.5,
+   740
+  ],
+  "laptop": [
+   -300,
+   901.5,
+   600
+  ]
+ },
+ "parts": [
+  {
+   "name": "shell",
+   "group": "world",
+   "material": "shellDark",
+   "crease": 35
+  },
+  {
+   "name": "hinge",
+   "group": "world",
+   "material": "hingeDark",
+   "crease": 40
+  },
+  {
+   "name": "glands",
+   "group": "world",
+   "material": "glandDark",
+   "crease": 40
+  },
+  {
+   "name": "standoffsCtrl",
+   "group": "world",
+   "material": "brass",
+   "crease": 40
+  },
+  {
+   "name": "standoffsPwr",
+   "group": "world",
+   "material": "nylon",
+   "crease": 40
+  },
+  {
+   "name": "socketBody",
+   "group": "world",
+   "material": "socketBlack",
+   "crease": 40
+  },
+  {
+   "name": "socketTrim",
+   "group": "world",
+   "material": "socketTrim",
+   "crease": 40
+  },
+  {
+   "name": "socketContacts",
+   "group": "world",
+   "material": "metalSilver",
+   "crease": 40
+  },
+  {
+   "name": "typePlate",
+   "group": "world",
+   "material": "typePlate",
+   "crease": 10
+  },
+  {
+   "name": "cover",
+   "group": "cover",
+   "material": "coverWhite",
+   "crease": 30
+  },
+  {
+   "name": "coverDecal",
+   "group": "cover",
+   "material": "decal",
+   "crease": 10
+  },
+  {
+   "name": "ledBar",
+   "group": "cover",
+   "material": "ledLens",
+   "crease": 10
+  },
+  {
+   "name": "ctrlBoard",
+   "group": "controlPcb",
+   "material": "pcbControl",
+   "crease": 10
+  },
+  {
+   "name": "ctrlIc",
+   "group": "controlPcb",
+   "material": "icBlack",
+   "crease": 30
+  },
+  {
+   "name": "ctrlMetal",
+   "group": "controlPcb",
+   "material": "metalSilver",
+   "crease": 35
+  },
+  {
+   "name": "ctrlRj45Port",
+   "group": "controlPcb",
+   "material": "portBlack",
+   "crease": 10
+  },
+  {
+   "name": "ctrlSmd",
+   "group": "controlPcb",
+   "material": "ceramic",
+   "crease": 30
+  },
+  {
+   "name": "ctrlCap",
+   "group": "controlPcb",
+   "material": "capBlue",
+   "crease": 40
+  },
+  {
+   "name": "ctrlJ3",
+   "group": "controlPcb",
+   "material": "whiteConn",
+   "crease": 30
+  },
+  {
+   "name": "ctrlJ4Body",
+   "group": "controlPcb",
+   "material": "blackPlastic",
+   "crease": 30
+  },
+  {
+   "name": "ctrlJ4Pins",
+   "group": "controlPcb",
+   "material": "gold",
+   "crease": 30
+  },
+  {
+   "name": "ctrlJ7Body",
+   "group": "controlPcb",
+   "material": "whiteConn",
+   "crease": 30
+  },
+  {
+   "name": "ctrlJ7Pins",
+   "group": "controlPcb",
+   "material": "gold",
+   "crease": 30
+  },
+  {
+   "name": "ctrlScrews",
+   "group": "controlPcb",
+   "material": "metalSilver",
+   "crease": 40
+  },
+  {
+   "name": "ctrlLedPwr",
+   "group": "controlPcb",
+   "material": "ledGreen",
+   "crease": 30
+  },
+  {
+   "name": "ctrlLedHb",
+   "group": "controlPcb",
+   "material": "ledAmber",
+   "crease": 30
+  },
+  {
+   "name": "pwrBoard",
+   "group": "powerPcb",
+   "material": "pcbPower",
+   "crease": 10
+  },
+  {
+   "name": "pwrTerminal",
+   "group": "powerPcb",
+   "material": "terminalBlue",
+   "crease": 30
+  },
+  {
+   "name": "pwrMetal",
+   "group": "powerPcb",
+   "material": "metalSilver",
+   "crease": 35
+  },
+  {
+   "name": "pwrCt",
+   "group": "powerPcb",
+   "material": "ctCoil",
+   "crease": 45
+  },
+  {
+   "name": "pwrContactor",
+   "group": "powerPcb",
+   "material": "contactor",
+   "crease": 30
+  },
+  {
+   "name": "pwrRelays",
+   "group": "powerPcb",
+   "material": "relayBlue",
+   "crease": 30
+  },
+  {
+   "name": "pwrPsuMod",
+   "group": "powerPcb",
+   "material": "psuModule",
+   "crease": 30
+  },
+  {
+   "name": "pwrCap",
+   "group": "powerPcb",
+   "material": "capBlue",
+   "crease": 40
+  },
+  {
+   "name": "pwrSmall",
+   "group": "powerPcb",
+   "material": "varistor",
+   "crease": 40
+  },
+  {
+   "name": "pwrJ2",
+   "group": "powerPcb",
+   "material": "whiteConn",
+   "crease": 30
+  },
+  {
+   "name": "pwrSmd",
+   "group": "powerPcb",
+   "material": "ceramic",
+   "crease": 30
+  },
+  {
+   "name": "pwrLed",
+   "group": "powerPcb",
+   "material": "ledRed",
+   "crease": 30
+  },
+  {
+   "name": "dinBox",
+   "group": "world",
+   "material": "dinBoxGrey",
+   "crease": 35
+  },
+  {
+   "name": "dinRail",
+   "group": "world",
+   "material": "metalSilver",
+   "crease": 40
+  },
+  {
+   "name": "breakerBody",
+   "group": "world",
+   "material": "breakerGrey",
+   "crease": 30
+  },
+  {
+   "name": "breakerAux",
+   "group": "world",
+   "material": "breakerDark",
+   "crease": 30
+  },
+  {
+   "name": "breakerAuxTog",
+   "group": "world",
+   "material": "blackPlastic",
+   "crease": 30
+  },
+  {
+   "name": "breakerLever",
+   "group": "breakerLever",
+   "material": "leverOrange",
+   "crease": 40
+  },
+  {
+   "name": "netSwitch",
+   "group": "world",
+   "material": "switchBody",
+   "crease": 30
+  },
+  {
+   "name": "netPorts",
+   "group": "world",
+   "material": "portBlack",
+   "crease": 10
+  },
+  {
+   "name": "netLeds",
+   "group": "world",
+   "material": "ledGreenStatic",
+   "crease": 10
+  },
+  {
+   "name": "benchTop",
+   "group": "world",
+   "material": "benchWood",
+   "crease": 30
+  },
+  {
+   "name": "benchMat",
+   "group": "world",
+   "material": "benchMat",
+   "crease": 30
+  },
+  {
+   "name": "benchLegs",
+   "group": "world",
+   "material": "steelDark",
+   "crease": 30
+  },
+  {
+   "name": "adapterBoard",
+   "group": "uartAdapter",
+   "material": "adapterPurple",
+   "crease": 20
+  },
+  {
+   "name": "adapterChips",
+   "group": "uartAdapter",
+   "material": "icBlack",
+   "crease": 30
+  },
+  {
+   "name": "adapterMetal",
+   "group": "uartAdapter",
+   "material": "metalSilver",
+   "crease": 35
+  },
+  {
+   "name": "adapterPins",
+   "group": "uartAdapter",
+   "material": "gold",
+   "crease": 30
+  },
+  {
+   "name": "adapterHeader",
+   "group": "uartAdapter",
+   "material": "blackPlastic",
+   "crease": 30
+  },
+  {
+   "name": "psuBody",
+   "group": "psu",
+   "material": "psuBox",
+   "crease": 30
+  },
+  {
+   "name": "psuFace",
+   "group": "psu",
+   "material": "psuFace",
+   "crease": 30
+  },
+  {
+   "name": "psuDisplay",
+   "group": "psu",
+   "material": "screenGlass",
+   "crease": 10
+  },
+  {
+   "name": "psuKnob",
+   "group": "psu",
+   "material": "metalSilver",
+   "crease": 40
+  },
+  {
+   "name": "psuSwitch",
+   "group": "psu",
+   "material": "blackPlastic",
+   "crease": 30
+  },
+  {
+   "name": "psuJackRed",
+   "group": "psu",
+   "material": "jackRed",
+   "crease": 40
+  },
+  {
+   "name": "psuJackBlack",
+   "group": "psu",
+   "material": "jackBlack",
+   "crease": 40
+  },
+  {
+   "name": "laptopBase",
+   "group": "laptop",
+   "material": "laptopAlu",
+   "crease": 30
+  },
+  {
+   "name": "laptopKeys",
+   "group": "laptop",
+   "material": "laptopBlack",
+   "crease": 30
+  },
+  {
+   "name": "laptopLid",
+   "group": "laptop",
+   "material": "laptopAlu",
+   "crease": 30
+  },
+  {
+   "name": "laptopBezel",
+   "group": "laptop",
+   "material": "laptopBlack",
+   "crease": 30
+  },
+  {
+   "name": "laptopGlass",
+   "group": "laptop",
+   "material": "screenGlass",
+   "crease": 10
+  }
+ ],
+ "anchors": {
+  "controlPcb:J4.pin0": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    36,
+    16.1
+   ]
+  },
+  "controlPcb:J4.pin1": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    30.92,
+    16.1
+   ]
+  },
+  "controlPcb:J4.pin2": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    25.84,
+    16.1
+   ]
+  },
+  "controlPcb:J4.pin3": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    20.76,
+    16.1
+   ]
+  },
+  "controlPcb:J7.pin0": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    8,
+    16.1
+   ]
+  },
+  "controlPcb:J7.pin1": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    2.92,
+    16.1
+   ]
+  },
+  "controlPcb:J4.box": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    28.38,
+    8
+   ],
+   "size": [
+    28,
+    34,
+    22
+   ]
+  },
+  "controlPcb:J7.box": {
+   "group": "controlPcb",
+   "pos": [
+    62,
+    5.46,
+    8
+   ],
+   "size": [
+    28,
+    22,
+    22
+   ]
+  },
+  "controlPcb:J3.ribbon": {
+   "group": "controlPcb",
+   "pos": [
+    -25,
+    -52,
+    4
+   ]
+  },
+  "controlPcb:ledPwr": {
+   "group": "controlPcb",
+   "pos": [
+    -70,
+    -44,
+    3
+   ]
+  },
+  "controlPcb:ledHb": {
+   "group": "controlPcb",
+   "pos": [
+    -70,
+    -50,
+    3
+   ]
+  },
+  "powerPcb:TB1.L1": {
+   "group": "powerPcb",
+   "pos": [
+    -78,
+    61.5,
+    12
+   ]
+  },
+  "powerPcb:TB1.L2": {
+   "group": "powerPcb",
+   "pos": [
+    -62,
+    61.5,
+    12
+   ]
+  },
+  "powerPcb:TB1.L3": {
+   "group": "powerPcb",
+   "pos": [
+    -46,
+    61.5,
+    12
+   ]
+  },
+  "powerPcb:TB1.N": {
+   "group": "powerPcb",
+   "pos": [
+    -30,
+    61.5,
+    12
+   ]
+  },
+  "powerPcb:TB1.PE": {
+   "group": "powerPcb",
+   "pos": [
+    -14,
+    61.5,
+    12
+   ]
+  },
+  "powerPcb:CT1": {
+   "group": "powerPcb",
+   "pos": [
+    -76,
+    14,
+    16.1
+   ]
+  },
+  "powerPcb:CT2": {
+   "group": "powerPcb",
+   "pos": [
+    -46,
+    14,
+    16.1
+   ]
+  },
+  "powerPcb:CT3": {
+   "group": "powerPcb",
+   "pos": [
+    -16,
+    14,
+    16.1
+   ]
+  },
+  "powerPcb:K1.in0": {
+   "group": "powerPcb",
+   "pos": [
+    -67,
+    -18,
+    39.2
+   ]
+  },
+  "powerPcb:K1.in1": {
+   "group": "powerPcb",
+   "pos": [
+    -53,
+    -18,
+    39.2
+   ]
+  },
+  "powerPcb:K1.in2": {
+   "group": "powerPcb",
+   "pos": [
+    -39,
+    -18,
+    39.2
+   ]
+  },
+  "powerPcb:K1.in3": {
+   "group": "powerPcb",
+   "pos": [
+    -25,
+    -18,
+    39.2
+   ]
+  },
+  "powerPcb:K1.out0": {
+   "group": "powerPcb",
+   "pos": [
+    -67,
+    -42,
+    39.2
+   ]
+  },
+  "powerPcb:K1.out1": {
+   "group": "powerPcb",
+   "pos": [
+    -53,
+    -42,
+    39.2
+   ]
+  },
+  "powerPcb:K1.out2": {
+   "group": "powerPcb",
+   "pos": [
+    -39,
+    -42,
+    39.2
+   ]
+  },
+  "powerPcb:K1.out3": {
+   "group": "powerPcb",
+   "pos": [
+    -25,
+    -42,
+    39.2
+   ]
+  },
+  "powerPcb:J2.ribbon": {
+   "group": "powerPcb",
+   "pos": [
+    20,
+    66,
+    4
+   ]
+  },
+  "powerPcb:led": {
+   "group": "powerPcb",
+   "pos": [
+    70,
+    62,
+    3
+   ]
+  },
+  "world:shell.conduitIn": {
+   "group": "world",
+   "pos": [
+    -144,
+    1336,
+    55
+   ]
+  },
+  "world:shell.wireIn": {
+   "group": "world",
+   "pos": [
+    -124,
+    1336,
+    55
+   ]
+  },
+  "world:dinbox.conduitOut": {
+   "group": "world",
+   "pos": [
+    -290,
+    1336,
+    52
+   ]
+  },
+  "world:shell.netGland": {
+   "group": "world",
+   "pos": [
+    70,
+    1042,
+    48
+   ]
+  },
+  "world:switch.port0": {
+   "group": "world",
+   "pos": [
+    276,
+    1038,
+    61
+   ]
+  },
+  "world:socket.wire0": {
+   "group": "world",
+   "pos": [
+    -18,
+    1160,
+    24
+   ]
+  },
+  "world:socket.wire1": {
+   "group": "world",
+   "pos": [
+    -8,
+    1160,
+    24
+   ]
+  },
+  "world:socket.wire2": {
+   "group": "world",
+   "pos": [
+    2,
+    1160,
+    24
+   ]
+  },
+  "world:socket.wire3": {
+   "group": "world",
+   "pos": [
+    12,
+    1160,
+    24
+   ]
+  },
+  "world:socket.wire4": {
+   "group": "world",
+   "pos": [
+    22,
+    1160,
+    24
+   ]
+  },
+  "cover:ledBar": {
+   "group": "cover",
+   "pos": [
+    130,
+    90,
+    43.5
+   ]
+  },
+  "uartAdapter:pin0": {
+   "group": "uartAdapter",
+   "pos": [
+    28,
+    11,
+    -7.62
+   ]
+  },
+  "uartAdapter:pin1": {
+   "group": "uartAdapter",
+   "pos": [
+    28,
+    11,
+    -2.54
+   ]
+  },
+  "uartAdapter:pin2": {
+   "group": "uartAdapter",
+   "pos": [
+    28,
+    11,
+    2.54
+   ]
+  },
+  "uartAdapter:pin3": {
+   "group": "uartAdapter",
+   "pos": [
+    28,
+    11,
+    7.62
+   ]
+  },
+  "uartAdapter:usb.tip": {
+   "group": "uartAdapter",
+   "pos": [
+    -50,
+    4,
+    0
+   ]
+  },
+  "psu:jackRed": {
+   "group": "psu",
+   "pos": [
+    -27,
+    15,
+    84
+   ]
+  },
+  "psu:jackBlack": {
+   "group": "psu",
+   "pos": [
+    -7,
+    15,
+    84
+   ]
+  },
+  "laptop:usbPort": {
+   "group": "laptop",
+   "pos": [
+    165,
+    9,
+    70
+   ]
+  }
+ },
+ "pick": {
+  "breaker": [
+   "breakerLever"
+  ],
+  "cover": [
+   "cover",
+   "coverDecal",
+   "ledBar"
+  ],
+  "controlPcb": [
+   "ctrlBoard",
+   "ctrlIc",
+   "ctrlMetal",
+   "ctrlRj45Port",
+   "ctrlSmd",
+   "ctrlCap",
+   "ctrlJ3",
+   "ctrlScrews"
+  ],
+  "uartHeader": [
+   "ctrlJ4Body",
+   "ctrlJ4Pins"
+  ],
+  "powerHeader": [
+   "ctrlJ7Body",
+   "ctrlJ7Pins"
+  ],
+  "uartAdapter": [
+   "adapterBoard",
+   "adapterChips",
+   "adapterMetal",
+   "adapterPins",
+   "adapterHeader"
+  ],
+  "psu": [
+   "psuBody",
+   "psuFace",
+   "psuDisplay",
+   "psuKnob",
+   "psuSwitch",
+   "psuJackRed",
+   "psuJackBlack"
+  ],
+  "socket": [
+   "socketBody",
+   "socketTrim",
+   "socketContacts"
+  ],
+  "powerPcb": [
+   "pwrBoard",
+   "pwrTerminal",
+   "pwrMetal",
+   "pwrCt",
+   "pwrContactor",
+   "pwrRelays",
+   "pwrPsuMod",
+   "pwrCap",
+   "pwrSmall",
+   "pwrJ2",
+   "pwrSmd",
+   "pwrLed"
+  ]
+ }
+}

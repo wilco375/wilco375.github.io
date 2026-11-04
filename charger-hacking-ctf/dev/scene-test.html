@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charger scene test</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #12161b; color: #d7dde3; font: 13px/1.35 system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: 1fr 300px; grid-template-rows: 1fr; height: 100vh; }
+  #view { position: relative; min-height: 0; min-width: 0; }
+  #side { overflow: auto; padding: 10px; border-left: 1px solid #2a3139; background: #181d23; display: flex; flex-direction: column; gap: 10px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #8a97a3; margin: 4px 0 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  label.flag { display: flex; align-items: center; gap: 6px; background: #222931; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  button { background: #2b3641; color: #e6edf3; border: 1px solid #3a4754; border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  button:hover { background: #36444f; }
+  button.on { background: #1f6feb; border-color: #388bfd; }
+  #log { flex: 1; min-height: 120px; font: 11px/1.4 ui-monospace, monospace; background: #0f1317; border: 1px solid #2a3139; border-radius: 6px; padding: 6px; overflow: auto; white-space: pre-wrap; }
+  #tip { position: fixed; pointer-events: none; background: rgba(15,19,23,.94); border: 1px solid #3a4754; padding: 3px 8px; border-radius: 5px; font-size: 12px; display: none; z-index: 10; }
+  #progress { position: absolute; left: 10px; bottom: 10px; font: 12px ui-monospace, monospace; color: #8a97a3; }
+  #pick { color: #7dffa6; }
+</style>
+</head>
+<body>
+<div id="view"><div id="progress">loading 0%</div></div>
+<div id="side">
+  <h2>State</h2>
+  <div class="row" id="flags"></div>
+  <h2>Presets</h2>
+  <div class="row">
+    <button data-preset="reset">Reset</button>
+    <button data-preset="open">Cover open</button>
+    <button data-preset="bench">PCB on bench</button>
+    <button data-preset="bench-uart">Bench + UART + PSU</button>
+    <button data-preset="running">Running (charger online)</button>
+  </div>
+  <h2>View</h2>
+  <div class="row" id="views"></div>
+  <h2>Effects</h2>
+  <div class="row"><button id="shock">Shock</button><button id="dispose">Dispose</button></div>
+  <h2>Events (<span id="pick">-</span>)</h2>
+  <div id="log"></div>
+</div>
+<div id="tip"></div>
+<script type="module">
+import { createChargerScene } from '../js/charger/scene3d.js';
+
+const FLAGS = ['mains', 'coverOpen', 'pcbExtracted', 'uart', 'psu', 'pcbRunning', 'chargerOnline', 'rebooting'];
+const state = Object.fromEntries(FLAGS.map(f => [f, false]));
+const $ = (s) => document.querySelector(s);
+const logEl = $('#log');
+const log = (msg) => { logEl.textContent = (new Date().toLocaleTimeString() + '  ' + msg + '\n' + logEl.textContent).slice(0, 4000); };
+let lastHover = null;
+
+const scene = await createChargerScene($('#view'), {
+  onPick: (id) => { log('onPick  ' + id); $('#pick').textContent = id; },
+  onHover: (id, x, y) => {
+    const tip = $('#tip');
+    if (id !== lastHover) { log('onHover ' + id); lastHover = id; }
+    if (id) { tip.style.display = 'block'; tip.textContent = id; tip.style.left = (x + 14) + 'px'; tip.style.top = (y + 14) + 'px'; }
+    else tip.style.display = 'none';
+  },
+  onProgress: (f) => { $('#progress').textContent = f < 1 ? 'loading ' + Math.round(f * 100) + '%' : ''; },
+});
+window.scene = scene; window.state = state;
+
+const boxes = {};
+for (const f of FLAGS) {
+  const l = document.createElement('label'); l.className = 'flag';
+  const c = document.createElement('input'); c.type = 'checkbox'; c.id = 'f-' + f;
+  c.onchange = () => { state[f] = c.checked; push(); };
+  l.append(c, f); $('#flags').append(l); boxes[f] = c;
+}
+function push() { for (const f of FLAGS) boxes[f].checked = state[f]; scene.update({ ...state }); log('update ' + JSON.stringify(state)); }
+window.setState = (patch) => { Object.assign(state, patch); push(); };
+
+const PRESETS = {
+  reset: { mains: false, coverOpen: false, pcbExtracted: false, uart: false, psu: false, pcbRunning: false, chargerOnline: false, rebooting: false },
+  open: { mains: false, coverOpen: true, pcbExtracted: false, uart: false, psu: false, pcbRunning: false, chargerOnline: false, rebooting: false },
+  bench: { mains: false, coverOpen: true, pcbExtracted: true, uart: false, psu: false, pcbRunning: false, chargerOnline: false, rebooting: false },
+  'bench-uart': { mains: false, coverOpen: true, pcbExtracted: true, uart: true, psu: true, pcbRunning: true, chargerOnline: false, rebooting: false },
+  running: { mains: true, coverOpen: false, pcbExtracted: false, uart: false, psu: false, pcbRunning: true, chargerOnline: true, rebooting: false },
+};
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { Object.assign(state, PRESETS[b.dataset.preset]); push(); });
+window.preset = (n) => { Object.assign(state, PRESETS[n]); push(); };
+
+for (const v of ['overview', 'inside', 'bench']) {
+  const b = document.createElement('button'); b.textContent = v; b.onclick = () => { scene.setView(v); log('setView ' + v); };
+  $('#views').append(b);
+}
+$('#shock').onclick = () => { scene.flashShock(); log('flashShock'); };
+$('#dispose').onclick = () => { scene.dispose(); log('disposed'); };
+window.addEventListener('resize', () => scene.resize());
+log('ready');
+</script>
+</body>
+</html>
