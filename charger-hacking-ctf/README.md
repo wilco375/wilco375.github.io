@@ -17,6 +17,18 @@ backend, hostable on GitHub Pages.
 | 4 | Get admin access | Chatbot prompt injection → chat IDOR → swap the session cookie (= user UUID) |
 | 5 | Disable all chargers | Admin bulk action → blackout + debrief |
 
+### Difficulty
+
+The player picks a difficulty on the welcome screen (it is fixed for the rest of the game):
+
+| Mode | Target | What changes |
+|------|--------|--------------|
+| **Quick** (*Snel*) | ≈15 min, non-technical players | 4 goals: no network capture; the boot log prints the server address and the plain password; a late UART connect still shows the whole log; the chatbot leaks the admin's username *and* UUID (no IDOR step); the header checkbox selects the whole fleet. |
+| **Standard** (*Standaard*) | ≈15–30 min | The table above. |
+| **Professional** (*Professioneel*) | 30–45 min, technical players | Expert-only Wireshark view with extra traffic and decoy domains; goal 1 is ticked only by visiting the domain; the player draws the UART jumper wires by hand, sets the adjustable bench supply (it starts at 12 V; above 5.5 V the board protests) and the terminal starts at 9600 baud; quiet boot: interrupt U-Boot, `printenv` shows the username, boot with `init=/bin/sh` and read the password from `/etc/chargerd/ocpp.conf`; no chat pop-out or seeded admin chat; the session cookie is base64url JSON `{uid, role, iat}`, decoded with `atob()` in the DevTools Console tab (Professional only); bulk actions only cover the visible page, so the player edits and resends the request (`"scope":"all"`) from DevTools. |
+
+All mode switches live in [js/game/difficulty.js](js/game/difficulty.js).
+
 A Hint button gives 2–4 increasingly detailed hints for the step the player is on; every revealed
 hint is counted and shown in the final score together with the time taken.
 The full walkthrough for organisers is in [docs/SOLUTION.md](docs/SOLUTION.md) (spoilers).
@@ -79,15 +91,17 @@ docs/                   requirements, design, solution
 
 Useful places to customise:
 - Names, domain, credentials, UUIDs: [js/game/world.js](js/game/world.js)
+- Difficulty modes (goals, debrief rows, feature switches): [js/game/difficulty.js](js/game/difficulty.js)
 - Hints (both languages): [js/game/hints.js](js/game/hints.js)
 - All other text: [js/i18n/en.js](js/i18n/en.js), [js/i18n/nl.js](js/i18n/nl.js)
-- Boot log: [js/charger/uart.js](js/charger/uart.js); packet script: [js/charger/capture.js](js/charger/capture.js)
+- Boot log: [js/charger/uart.js](js/charger/uart.js); U-Boot and root-shell simulator: [js/charger/firmware.js](js/charger/firmware.js); packet script: [js/charger/capture.js](js/charger/capture.js)
 
 ## Testing
 
 [tools/selftest.js](tools/selftest.js) plays the whole CTF through the real UI: start a new game,
 paste the file into the browser's DevTools console, and it prints `PASS`/`FAIL` per goal before
-the blackout screen appears.
+the blackout screen appears. It reads the difficulty from the saved game and plays that mode's
+route, so run it once per mode.
 
 ## Rebuilding the 3D model
 

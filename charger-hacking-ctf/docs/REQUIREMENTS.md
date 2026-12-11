@@ -41,6 +41,7 @@ All companies, domain names, people, IDs and addresses in the game are **fiction
 | ON-5 | A short mission briefing explains the scenario and the equipment available. |
 | ON-6 | Pressing **Start** enters full-screen mode and starts the timer. A control to re-enter full-screen is available if the player leaves it. |
 | ON-7 | Progress (goals, timer, hints, game state) survives a page reload; a "Reset game" option starts over. |
+| ON-8 | Before starting, the player picks a difficulty: **Quick** (≈15 min for non-technical players, 4 goals, shortcuts), **Standard** (default) or **Professional** (30–45 min, technical: expert capture, hand-drawn UART wiring, adjustable bench supply, baud rate, U-Boot and root shell, base64 JSON cookie, edit-and-resend). The choice is fixed for the game and shown in the goals panel, the resume screen and the debrief. |
 
 ## 4. Application layout
 

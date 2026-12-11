@@ -8,6 +8,7 @@ export function defaultState() {
   return {
     v: 1,
     lang: null,
+    difficulty: 'standard',
     startedAt: null,
     finishedAt: null,
     hintsUsed: 0,
@@ -15,9 +16,9 @@ export function defaultState() {
     shocks: 0,
     llm: { provider: 'webllm', claudeModel: 'claude-sonnet-5-5', localModel: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC' },
     goals: { domain: null, creds: null, login: null, admin: null, disable: null },
-    charger: { mains: false, coverOpen: false, pcbExtracted: false, uart: false, psu: false, baud: 115200 },
-    flags: { visitedSite: false, chatOpened: false, knowsAdmin: false, idor: false, triedLogin: false, pageDisabled: false, missedBoot: false },
-    browser: { cookies: [], chats: null, disabled: { all: false, ids: [] }, ownShutdown: false },
+    charger: { mains: false, coverOpen: false, pcbExtracted: false, uart: false, psu: false, baud: 115200, wiring: null, volts: 5 },
+    flags: { visitedSite: false, chatOpened: false, knowsAdmin: false, adminUuid: false, idor: false, triedLogin: false, pageDisabled: false, missedBoot: false, ubootPrompt: false, rootShell: false, sawPassword: false },
+    browser: { cookies: [], chats: null, disabled: { all: false, ids: [] }, ownShutdown: false, tabs: [], activeTab: 0 },
   };
 }
 
@@ -68,11 +69,11 @@ export const store = {
     return () => listeners.delete(fn);
   },
   reset() {
-    const lang = state.lang;
-    const llm = state.llm;
+    const { lang, llm, difficulty } = state;
     state = defaultState();
     state.lang = lang;
     state.llm = llm;
+    state.difficulty = difficulty; // preselected again on the next setup screen
     try { localStorage.removeItem(KEY); } catch { /* ignore */ }
     persist();
     for (const l of [...listeners]) l(state);

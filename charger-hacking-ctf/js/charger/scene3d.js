@@ -1,7 +1,7 @@
 // Operation Blackout - 3D lab scene (Voltaris HomeCharge AC22 on a lab wall, workbench in front).
 //
 //   const scene = await createChargerScene(container, { onPick, onHover, onProgress });
-//   scene.update({ mains, coverOpen, pcbExtracted, uart, psu, pcbRunning, chargerOnline, rebooting });
+//   scene.update({ mains, coverOpen, pcbExtracted, uart, psu, pcbRunning, chargerOnline, rebooting, volts });
 //   scene.setView('overview' | 'inside' | 'bench');
 //   scene.flashShock(); scene.resize(); scene.dispose();
 //
@@ -708,8 +708,10 @@ export async function createChargerScene(container, { onPick, onHover, onProgres
   function updatePsuDisplay() {
     const on = T.psuOn.v;
     const lit = state.psu || on > 0.02;
-    const key = lit ? on.toFixed(2) : 'off';
-    if (key !== lastPsuText) { lastPsuText = key; drawPsu(5 * on, 0.18 * on, lit); }
+    const volts = state.volts ?? 5;
+    const amps = state.pcbRunning ? 0.18 : 0.02; // a board that does not start draws next to nothing
+    const key = lit ? `${on.toFixed(2)}/${volts}/${amps}` : 'off';
+    if (key !== lastPsuText) { lastPsuText = key; drawPsu(volts * on, amps * on, lit); }
     drawLaptop(state.uart && T.uart.v > 0.5 ? (state.psu && state.pcbRunning ? 'boot' : 'term') : 'desktop');
   }
 

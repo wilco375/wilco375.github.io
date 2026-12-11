@@ -1,11 +1,14 @@
-// DevTools panel: Network log and Cookies editor.
+// DevTools panel: Network log, Cookies editor and (Professional) a Console.
 import { h } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { store } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { showContextMenu, copyText } from '../ui/contextmenu.js';
+import { showModal } from '../ui/modal.js';
 import { jar } from './engine.js';
 import { WORLD } from '../game/world.js';
+import { feature } from '../game/difficulty.js';
+import { createConsole } from './console.js';
 
 const TYPE_LABEL = { document: 'document', stylesheet: 'stylesheet', script: 'script', fetch: 'fetch', img: 'svg+xml' };
 const TYPE_GROUP = { all: null, fetch: ['fetch'], doc: ['document'], css: ['stylesheet'], js: ['script'], img: ['img'] };
@@ -26,7 +29,7 @@ function fmtSize(n) {
   return n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} kB`;
 }
 
-export function createDevtools({ onClose, onOpenTab }) {
+export function createDevtools({ onClose, onOpenTab, onResend }) {
   const entries = [];
   let selected = null;
   let preserve = false;
@@ -85,22 +88,34 @@ export function createDevtools({ onClose, onOpenTab }) {
   const tabBtns = {
     network: h('button.dt-tab', { onclick: () => show('network'), 'data-i18n': 'dt.tab.network' }),
     cookies: h('button.dt-tab', { onclick: () => show('cookies'), 'data-i18n': 'dt.tab.cookies' }),
+    console: h('button.dt-tab', { onclick: () => show('console'), 'data-i18n': 'dt.tab.console' }),
+  };
+  const con = createConsole();
+  // Only Professional has a Console; the mode can still change before the game starts.
+  const syncConsole = () => {
+    const on = feature('devConsole');
+    tabBtns.console.hidden = !on;
+    if (!on && pane === 'console') show('network');
   };
   const el = h('div.devtools',
     h('div.dt-tabs',
       tabBtns.network,
       tabBtns.cookies,
+      tabBtns.console,
       h('span.dt-spacer'),
       h('button.dt-icon', { onclick: onClose, html: icon('x') })),
     netPane,
-    cookiePane);
+    cookiePane,
+    con.el);
 
   function show(p) {
     pane = p;
     for (const [k, b] of Object.entries(tabBtns)) b.classList.toggle('active', k === p);
     netPane.classList.toggle('active', p === 'network');
     cookiePane.classList.toggle('active', p === 'cookies');
+    con.el.classList.toggle('active', p === 'console');
     if (p === 'cookies') renderCookies();
+    if (p === 'console') con.focus();
   }
 
   function clearLog() {
@@ -125,6 +140,7 @@ export function createDevtools({ onClose, onOpenTab }) {
         pick();
         showContextMenu(ev, [
           { label: t('dt.m.openTab'), onclick: () => onOpenTab?.(e.url), disabled: e.method !== 'GET' },
+          { label: t('dt.m.resend'), onclick: () => editAndResend(e), disabled: e.type !== 'fetch' },
           'sep',
           { label: t('dt.m.copyUrl'), onclick: () => copyText(e.url) },
           { label: t('dt.m.copyResponse'), onclick: () => copyText(e.resBody), disabled: !e.resBody },
@@ -187,6 +203,39 @@ export function createDevtools({ onClose, onOpenTab }) {
         h('details', { open: true }, h('summary', t('dt.resCookies')), setc.length ? h('div', setc.map((c) => h('pre.dt-pre', c))) : h('p.dt-muted', '—')));
     }
     detail.replaceChildren(head, body);
+  }
+
+  // ----- edit and resend (like Firefox's) -----
+  function editAndResend(e) {
+    const method = h('input.dt-rs-method', { value: e.method, spellcheck: 'false' });
+    const url = h('input.dt-rs-url', { value: e.url, spellcheck: 'false' });
+    const ct = e.reqHeaders.find(([k]) => k.toLowerCase() === 'content-type')?.[1] || '';
+    const type = h('input.dt-rs-url', { value: ct, spellcheck: 'false' });
+    const body = h('textarea.dt-rs-body', { spellcheck: 'false', rows: '8' });
+    body.value = e.reqBody || '';
+    showModal({
+      title: t('dt.resend.title'),
+      className: 'dt-resend-modal',
+      body: h('div.dt-rs',
+        h('div.dt-rs-row', method, url),
+        h('label', 'Content-Type'), type,
+        h('label', t('dt.resend.body')), body),
+      buttons: [
+        { label: t('common.cancel') },
+        {
+          label: t('dt.resend.send'),
+          primary: true,
+          onClick: () => {
+            const headers = type.value.trim() ? { 'Content-Type': type.value.trim() } : {};
+            const m = method.value.trim().toUpperCase() || 'GET';
+            onResend?.({ method: m, url: url.value.trim(), body: m === 'GET' ? null : body.value, headers });
+            typeFilter = 'fetch';
+            renderList();
+          },
+        },
+      ],
+    });
+    setTimeout(() => body.focus(), 50);
   }
 
   // ----- cookie editing -----
@@ -291,6 +340,7 @@ export function createDevtools({ onClose, onOpenTab }) {
   // Re-render only when the cookies really changed, so unrelated updates don't disturb clicks.
   store.subscribe(() => { if (pane === 'cookies' && !editing && JSON.stringify(jar.all()) !== shownCookies) renderCookies(); });
   show('network');
+  syncConsole();
   renderList();
 
   return {
@@ -301,12 +351,13 @@ export function createDevtools({ onClose, onOpenTab }) {
         const navigation = entry.type === 'document' && entry.initiator === 'Other';
         if (navigation && !preserve) { entries.length = 0; selected = null; renderDetail(); }
         entries.push(entry);
+        if (entry.initiator === 'DevTools') { selected = entry; detailTab = 'response'; }
         try { visited.add(new URL(entry.url).origin); } catch { /* non-http URL */ }
         if (pane === 'cookies') renderCookies();
       }
       renderList();
       if (entry === selected) renderDetail();
     },
-    refresh() { renderList(); renderDetail(); if (pane === 'cookies') renderCookies(); for (const b of typeBtns) b.textContent = t(`dt.type.${b.dataset.type}`); },
+    refresh() { syncConsole(); renderList(); renderDetail(); if (pane === 'cookies') renderCookies(); for (const b of typeBtns) b.textContent = t(`dt.type.${b.dataset.type}`); },
   };
 }

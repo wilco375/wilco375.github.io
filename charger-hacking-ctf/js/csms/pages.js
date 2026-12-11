@@ -1,6 +1,7 @@
 // HTML documents of the fictional Voltaris CSMS portal (bilingual).
 import { esc } from '../core/dom.js';
 import { WORLD } from '../game/world.js';
+import { feature } from '../game/difficulty.js';
 
 const L = (lang, en, nl) => (lang === 'nl' ? nl : en);
 const fmtInt = (n, lang) => n.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB');
@@ -65,7 +66,7 @@ function chatWidget(lang, user) {
 <div class="chat-panel" data-chat-panel>
   <div class="chat-panel-head">
     <b>VoltBot · ${L(lang, 'Support', 'Support')}</b>
-    <button data-chat-popout title="${L(lang, 'Open in new tab', 'Openen in nieuw tabblad')}">${EXT_ICON}</button>
+    ${feature('noChatPopout') ? '' : `<button data-chat-popout title="${L(lang, 'Open in new tab', 'Openen in nieuw tabblad')}">${EXT_ICON}</button>`}
     <button data-chat-toggle title="${L(lang, 'Close', 'Sluiten')}">${X_ICON}</button>
   </div>
   <iframe class="frame" data-src="/chat/?user=${encodeURIComponent(user.username)}" title="VoltBot"></iframe>

@@ -95,6 +95,19 @@
 .dt-edit { width: 100%; border: 1px solid #8ab4f8; padding: 1px 4px; font: 12px var(--mono); outline: none; }
 .dt-cookie-preview { flex: none; min-height: 40px; padding: 8px 10px; border-top: 1px solid #4a4c50; background: #2b2c30; }
 .dt-cookie-preview code { display: block; margin-top: 4px; font: 12px var(--mono); word-break: break-all; }
+.dt-tab[hidden] { display: none; }
+.dt-con-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; cursor: text; font: 12px/1.45 var(--mono); }
+.dt-con-line { padding: 3px 10px 3px 24px; border-bottom: 1px solid #3c4043; white-space: pre-wrap; word-break: break-all; position: relative; }
+.dt-con-line.cmd { color: #8ab4f8; }
+.dt-con-line.cmd::before { content: '›'; position: absolute; left: 10px; color: #8ab4f8; }
+.dt-con-line.res { color: #c9cdd2; }
+.dt-con-line.res::before { content: '←'; position: absolute; left: 8px; color: #8d9196; }
+.dt-con-line.warn { color: #fdd663; background: #413d29; }
+.dt-con-line.error { color: #f28b82; background: #4e3534; }
+.dt-con-prompt { display: flex; align-items: flex-start; padding: 3px 10px 6px; }
+.dt-con-caret { width: 14px; flex: none; color: #8ab4f8; }
+.dt-con-input { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: transparent; color: #e8eaed; font: inherit; padding: 0; overflow: hidden; }
+.dt-con-sandbox { display: none; }
 
 /* Right-click menu */
 .ctx-menu { position: fixed; z-index: 1000; min-width: 190px; padding: 4px 0; background: #35363a; border: 1px solid #4a4c50; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.22); font: 12.5px system-ui, "Segoe UI", Roboto, sans-serif; color: #e8eaed; color-scheme: dark; }

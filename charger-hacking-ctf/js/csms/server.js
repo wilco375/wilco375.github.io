@@ -5,10 +5,11 @@ import { store } from '../core/store.js';
 import { getLang } from '../core/i18n.js';
 import { emit } from '../core/events.js';
 import { lab } from '../game/lab.js';
-import { completeGoal, setFlag } from '../game/progress.js';
+import { completeGoal, setFlag, finishGame } from '../game/progress.js';
+import { feature } from '../game/difficulty.js';
 import * as P from './pages.js';
 import { SITE_CSS, LOGO_SVG, FAVICON_SVG } from './styles.js';
-import { SCRIPT_SOURCES } from './pagescripts.js';
+import { scriptSource } from './pagescripts.js';
 import { FLEET, OWN_CHARGER, seedChat } from './data.js';
 import { botReply } from './chatbot.js';
 
@@ -51,6 +52,27 @@ function chargersFor(user) {
   });
 }
 
+// Standard/Quick: the session cookie is the user's UUID. Professional: an unsigned base64url JSON
+// token {"uid","role","iat"}; only uid is trusted, so swapping it is enough.
+const b64u = (str) => btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (str) => atob(str.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(str.length / 4) * 4, '='));
+
+export function sessionToken(user) {
+  if (!feature('jsonSession')) return user.id;
+  return b64u(JSON.stringify({ uid: user.id, role: user.role, iat: Math.floor(Date.now() / 1000) }));
+}
+
+function sessionUser(value) {
+  if (!feature('jsonSession')) return userById(value);
+  try {
+    return userById(JSON.parse(unb64u(String(value || '').trim())).uid);
+  } catch {
+    return null;
+  }
+}
+
+const passwordOf = (u) => (feature('rootShellPassword') ? u.proPassword : u.password);
+
 function parseBody(req) {
   const ct = (req.headers['content-type'] || '').toLowerCase();
   if (ct.includes('application/json')) {
@@ -64,17 +86,17 @@ export async function handle(req) {
   const lang = getLang();
   const path = req.url.pathname;
   const method = req.method;
-  const user = userById(req.cookies.session);
+  const user = sessionUser(req.cookies.session);
 
   setFlag('visitedSite');
-  completeGoal('domain');
+  completeGoal('domain'); // reaching the server proves the domain was found (the only way in Professional)
   if (user?.role === 'admin') completeGoal('admin');
 
   // ---- static ----
   if (path === '/favicon.ico') return out(200, FAVICON_SVG, 'image/svg+xml');
   if (path === '/static/css/app.css') return out(200, SITE_CSS, 'text/css; charset=utf-8');
   if (path === '/static/img/logo.svg') return out(200, LOGO_SVG, 'image/svg+xml');
-  if (path.startsWith('/static/js/') && SCRIPT_SOURCES[path]) return out(200, SCRIPT_SOURCES[path], 'application/javascript; charset=utf-8');
+  if (path.startsWith('/static/js/') && scriptSource(path)) return out(200, scriptSource(path), 'application/javascript; charset=utf-8');
   if (path === '/robots.txt') return out(200, 'User-agent: *\nDisallow: /api/\nDisallow: /chat/\n', 'text/plain; charset=utf-8');
 
   // ---- pages ----
@@ -87,9 +109,9 @@ export async function handle(req) {
       const name = String(form.username || '').trim().toLowerCase();
       const u = userByName(name);
       if (u && u.role === 'chargepoint') completeGoal('creds'); // typing the charger's username here also counts as finding it
-      if (u && u.password && String(form.password || '') === u.password) {
+      if (u && passwordOf(u) && String(form.password || '') === passwordOf(u)) {
         completeGoal('login');
-        return redirect('/dashboard', [['Set-Cookie', `session=${u.id}; Path=/; HttpOnly; Secure; SameSite=Lax`]]);
+        return redirect('/dashboard', [['Set-Cookie', `session=${sessionToken(u)}; Path=/; HttpOnly; Secure; SameSite=Lax`]]);
       }
       setFlag('triedLogin');
       const error = lang === 'nl' ? 'Ongeldige gebruikersnaam of wachtwoord.' : 'Invalid username or password.';
@@ -142,6 +164,7 @@ export async function handle(req) {
       done.then((reply) => {
         store.update(() => { history.push({ role: 'assistant', text: reply, ts: Date.now() }); });
         if (reply.includes(ADMIN_USER.username)) setFlag('knowsAdmin');
+        if (reply.includes(ADMIN_USER.id)) setFlag('adminUuid');
       });
       return { status: 200, headers: [['Content-Type', 'text/plain; charset=utf-8'], ['Transfer-Encoding', 'chunked'], ...BASE_HEADERS], stream };
     }
@@ -166,6 +189,9 @@ export async function handle(req) {
       if (body.action === 'disable') {
         if (body.scope === 'all') {
           store.update((s) => { s.browser.disabled.all = true; });
+          // The page's progress dialog ends the game; a hand-crafted request (DevTools "Edit and
+          // resend", the only way in Professional) has no dialog, so the server ends it as well.
+          setTimeout(finishGame, feature('pageOnlyBulk') ? 1500 : 6000);
           return json(202, { status: 'Accepted', action: 'ChangeAvailability(Inoperative)', queued: WORLD.platformChargers });
         }
         store.update((s) => { s.browser.disabled.ids = [...new Set([...s.browser.disabled.ids, ...ids])]; });

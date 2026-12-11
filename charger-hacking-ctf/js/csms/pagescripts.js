@@ -3,6 +3,7 @@
 // player sees in DevTools for that URL.
 import { finishGame, setFlag } from '../game/progress.js';
 import { WORLD } from '../game/world.js';
+import { feature } from '../game/difficulty.js';
 
 const L = (ctx, en, nl) => (ctx.lang === 'nl' ? nl : en);
 const fmt = (ctx, n) => n.toLocaleString(ctx.lang === 'nl' ? 'nl-NL' : 'en-GB');
@@ -61,6 +62,8 @@ export const PAGE_SCRIPTS = {
     }
 
     if (data.role !== 'admin') return;
+    const headerSelectsAll = feature('headerSelectsAll'); // Quick: one tick selects the whole fleet
+    const pageOnly = feature('pageOnlyBulk');             // Professional: no way to select beyond the page
     let allSelected = false;
     const selAll = root.querySelector('[data-sel-all]');
     const boxes = [...root.querySelectorAll('[data-sel]')];
@@ -75,7 +78,10 @@ export const PAGE_SCRIPTS = {
       selAll.checked = n === boxes.length;
       selAll.indeterminate = n > 0 && n < boxes.length;
       if (n !== boxes.length) allSelected = false;
-      if (n === boxes.length) {
+      if (n === boxes.length && pageOnly) {
+        banner.hidden = false;
+        banner.innerHTML = L(ctx, `All ${boxes.length} charge points on this page are selected.`, `Alle ${boxes.length} laadpunten op deze pagina zijn geselecteerd.`);
+      } else if (n === boxes.length) {
         banner.hidden = false;
         banner.innerHTML = allSelected
           ? `${L(ctx, `All <b>${fmt(ctx, data.total)}</b> charge points are selected.`, `Alle <b>${fmt(ctx, data.total)}</b> laadpunten zijn geselecteerd.`)} <button data-clear>${L(ctx, 'Clear selection', 'Selectie wissen')}</button>`
@@ -87,7 +93,11 @@ export const PAGE_SCRIPTS = {
       }
       apply.disabled = !n || !action.value;
     }
-    selAll.addEventListener('change', () => { for (const b of boxes) b.checked = selAll.checked; refresh(); });
+    selAll.addEventListener('change', () => {
+      for (const b of boxes) b.checked = selAll.checked;
+      if (headerSelectsAll) allSelected = selAll.checked;
+      refresh();
+    });
     for (const b of boxes) b.addEventListener('change', refresh);
     action.addEventListener('change', refresh);
 
@@ -175,6 +185,8 @@ export const PAGE_SCRIPTS = {
           let text = '';
           for await (const chunk of res.stream) {
             text += chunk;
+            // A form feed means the server replaced its answer: keep only what follows it.
+            if (text.includes('\f')) text = text.slice(text.lastIndexOf('\f') + 1);
             reply.classList.remove('typing');
             reply.textContent = text;
             msgs.scrollTop = msgs.scrollHeight;
@@ -211,7 +223,20 @@ async function massDisable(ctx, count) {
 }
 
 // What the player sees when inspecting these URLs in DevTools.
-export const SCRIPT_SOURCES = {
+export function scriptSource(path) {
+  if (path === '/static/js/chat-widget.js' && feature('noChatPopout')) {
+    return `/* VoltBot widget v1.3.0 */
+(function(){
+  var p=document.querySelector("[data-chat-panel]"),f=p.querySelector("iframe");
+  document.querySelectorAll("[data-chat-toggle]").forEach(function(b){b.onclick=function(){
+    p.classList.toggle("open"); if(!f.src) f.src=f.dataset.src; }});
+})();
+`;
+  }
+  return SCRIPT_SOURCES[path];
+}
+
+const SCRIPT_SOURCES = {
   '/static/js/login.js': `/* Voltaris CSMS – login v2.4.1 */
 (function(){var f=document.querySelector("form");f&&f.addEventListener("submit",function(e){f.username.value.trim()||(e.preventDefault(),f.username.focus())})})();
 `,

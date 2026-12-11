@@ -146,10 +146,17 @@ export function mountApp() {
   on('game:finished', () => runEnding());
   on('ui:showTab', (id) => show(id));
 
-  // F12 / Ctrl+Shift+I belong to the simulated browser while it is visible.
+  // F12 / Ctrl+Shift+I and F5 / Ctrl+R belong to the simulated browser while it is visible
+  // (otherwise F5 would reload the real page around it).
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i')) {
-      if (current === 'browser') { e.preventDefault(); views.browser.toggleDevtools(); }
+    if (current !== 'browser') return;
+    const key = e.key.toLowerCase();
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && key === 'i')) {
+      e.preventDefault();
+      views.browser.toggleDevtools();
+    } else if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && !e.altKey && key === 'r')) {
+      e.preventDefault();
+      if (!e.repeat) views.browser.reload();
     }
   });
 

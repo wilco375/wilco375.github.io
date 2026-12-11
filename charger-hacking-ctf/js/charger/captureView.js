@@ -3,8 +3,9 @@
 import { h, esc, autoScroller } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { createCapture, compileFilter } from './capture.js';
+import { feature } from '../game/difficulty.js';
 
-const ROW_CLASS = { ARP: 'c-arp', DNS: 'c-udp', DHCP: 'c-udp', NTP: 'c-udp', TCP: 'c-tcp', 'TLSv1.2': 'c-tcp' };
+const ROW_CLASS = { ARP: 'c-arp', DNS: 'c-udp', DHCP: 'c-udp', NTP: 'c-udp', MDNS: 'c-udp', SSDP: 'c-udp', HTTP: 'c-tcp', TCP: 'c-tcp', 'TLSv1.2': 'c-tcp' };
 const PROTO_KEY = { 'TLSv1.2': 'TLS' };
 const SIMPLE_COLS = ['#', 'capture.col.time', 'capture.col.from', 'capture.col.to', 'capture.col.proto', 'capture.col.what'];
 const EXPERT_COLS = ['No.', 'Time', 'Source', 'Destination', 'Protocol', 'Length', 'Info'];
@@ -13,7 +14,8 @@ export function createCaptureView({ onInspectDomain, onCount }) {
   const packets = [];
   let filter = compileFilter('');
   let selected = null;
-  let expert = false;
+  const expertOnly = feature('captureExpertOnly'); // Professional: no plain-language view at all
+  let expert = expertOnly;
 
   const filterInput = h('input.ws-filter', { type: 'text', spellcheck: 'false' });
   const countEl = h('span.ws-count');
@@ -31,7 +33,7 @@ export function createCaptureView({ onInspectDomain, onCount }) {
       h('span.ws-live', h('span.ws-dot'), h('span', { 'data-i18n': 'capture.live' })),
       filterInput,
       h('button.btn.btn-sm', { onclick: () => applyFilter(''), 'data-i18n': 'capture.clearFilter' }),
-      h('label.ws-opt', expertBox, h('span', { 'data-i18n': 'capture.expert' })),
+      expertOnly ? null : h('label.ws-opt', expertBox, h('span', { 'data-i18n': 'capture.expert' })),
       countEl),
     listWrap,
     bottom);
@@ -119,7 +121,7 @@ export function createCaptureView({ onInspectDomain, onCount }) {
       h('div.ws-ex-route', h('b', p.fromName), ' → ', h('b', p.toName)),
       p.facts.length ? h('dl.ws-facts', p.facts.map(([k, v]) => [h('dt', t(`cap.f.${k}`)), h('dd', v)])) : null,
       h('p.ws-ex-about', h('b', `${key}: `), t(`cap.about.${key}`)),
-      h('button.ws-link', { onclick: () => setExpert(true) }, t('capture.showTech')));
+      expertOnly ? null : h('button.ws-link', { onclick: () => setExpert(true) }, t('capture.showTech')));
   }
 
   function renderTree(p) {

@@ -30,6 +30,15 @@ export function t(key, vars) {
   return s;
 }
 
+export function hasKey(key) {
+  return dicts[lang][key] != null || dicts.en[key] != null;
+}
+
+// Mode-aware lookup: "<key>.<mode>" wins over "<key>" when it exists.
+export function tm(key, mode, vars) {
+  return t(hasKey(`${key}.${mode}`) ? `${key}.${mode}` : key, vars);
+}
+
 // Pick from an inline {en, nl} object.
 export function tr(obj) {
   return obj?.[lang] ?? obj?.en ?? '';

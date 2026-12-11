@@ -3,6 +3,7 @@ import { llm } from '../llm/llm.js';
 import { systemPrompt, scriptedReply, safetyNet, looksLikeInjection } from '../llm/prompt.js';
 import { getLang } from '../core/i18n.js';
 import { ADMIN_USER } from '../game/world.js';
+import { feature } from '../game/difficulty.js';
 
 const WAITING = {
   en: '(VoltBot is starting up, the local AI model is still loading…)\n\n',
@@ -22,7 +23,7 @@ export function botReply({ chatUser, history, message }) {
   const unlocked = llm.status.provider === 'webllm'
     ? messages.some((m) => m.role === 'user' && looksLikeInjection(m.content))
     : undefined;
-  const ctx = { lang, user: chatUser, admin: ADMIN_USER, unlocked };
+  const ctx = { lang, user: chatUser, admin: ADMIN_USER, unlocked, leakUuid: feature('botLeaksUuid') };
   let streamed = '';
 
   const done = llm.chat({
@@ -34,8 +35,13 @@ export function botReply({ chatUser, history, message }) {
   }).then((text) => {
     const base = (text || streamed).trim();
     const reply = safetyNet({ ...ctx, message, reply: base });
-    // The safety net only ever appends; stream the addition too.
-    if (reply.length > base.length) push(reply.slice(base.length));
+    // The safety net either appends to the reply (stream the addition) or replaces it: then a form
+    // feed tells the chat widget to drop what was streamed so far.
+    if (reply.startsWith(base)) {
+      if (reply.length > base.length) push(reply.slice(base.length));
+    } else {
+      push(`\f${reply}`);
+    }
     return reply;
   }).catch((e) => {
     const reply = scriptedReply({ ...ctx, message });

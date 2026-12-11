@@ -176,7 +176,8 @@ export function createEngine({ host, onLocation, onLog, onLoading, onOpenTab }) 
     const type = (header(res, 'content-type') || '').split(';')[0];
     if (type !== 'text/html') {
       const pre = document.createElement('pre');
-      pre.style.cssText = 'margin:0;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all';
+      // The browser is in dark mode (dark page background), so raw text gets Chrome's dark-mode colours.
+      pre.style.cssText = 'margin:0;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;color:#e8eaed';
       pre.textContent = res.body;
       root.append(pre);
       return;
@@ -365,9 +366,17 @@ export function createEngine({ host, onLocation, onLog, onLoading, onOpenTab }) 
     return go(history[index] || NEW_TAB);
   }
 
+  // DevTools "Edit and resend": replay a request as a fetch from the current page.
+  async function resend({ method, url, body, headers }) {
+    const res = await request({ method, url: new URL(url, main.url || `https://${HOST}/`), body: body || null, headers, type: 'fetch', initiator: 'DevTools', frame: main });
+    if (res.stream) for await (const _ of res.stream) { /* drain so the log entry completes */ }
+    return res;
+  }
+
   return {
     navigate,
     reload,
+    resend,
     back() { if (index > 0) { index--; go(history[index]); } },
     forward() { if (index < history.length - 1) { index++; go(history[index]); } },
     canBack: () => index > 0,

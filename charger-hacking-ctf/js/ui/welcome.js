@@ -1,9 +1,10 @@
 // Onboarding: language choice → setup (API key / local model) → Start (fullscreen).
 import { h, fmtDuration } from '../core/dom.js';
 import { store, claudeKey } from '../core/store.js';
-import { t, setLang } from '../core/i18n.js';
+import { t, tm, setLang } from '../core/i18n.js';
 import { sound } from '../core/sound.js';
 import { LOCAL_MODELS, CLAUDE_MODELS, detectWebGPU } from '../llm/llm.js';
+import { MODES, getMode, goalOrder, equipment, modeGoalCount, featureValue } from '../game/difficulty.js';
 
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M35 12 20 36h11l-3 16 16-25H33z" fill="currentColor"/></svg>`;
 
@@ -63,6 +64,29 @@ export function showWelcome(onStart) {
       h('div.field-row', h('label', { for: 'local-model' }, t('welcome.local.model')), localSel),
       h('p.field-help', gpuStatus));
 
+    // Difficulty: three cards; the briefing and equipment list follow the selection.
+    let mode = getMode();
+    const briefP2 = h('p');
+    const equipList = h('ul.equipment');
+    const modeBtns = MODES.map((m) => h('button.mode-card', {
+      type: 'button',
+      dataset: { mode: m },
+      'aria-pressed': 'false',
+      onclick: () => { sound.click(); mode = m; syncMode(); },
+    },
+    h('span.mode-name', t(`mode.${m}`)),
+    h('span.mode-time', t(`mode.${m}.time`)),
+    h('span.mode-desc', t(`mode.${m}.desc`))));
+    const syncMode = () => {
+      for (const b of modeBtns) {
+        b.classList.toggle('active', b.dataset.mode === mode);
+        b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+      }
+      briefP2.textContent = t('welcome.briefing.p2', { n: modeGoalCount(mode) });
+      equipList.replaceChildren(...equipment({ difficulty: mode }).map((k) => h('li', tm(k, mode))));
+    };
+    syncMode();
+
     const sync = () => {
       const hasKey = keyInput.value.trim().length > 0;
       claudeRow.style.display = hasKey ? '' : 'none';
@@ -83,6 +107,11 @@ export function showWelcome(onStart) {
       claudeKey.set(k, remember.checked);
       if (store.state.finishedAt) store.reset();
       store.update((s) => {
+        if (!s.startedAt) {
+          s.difficulty = mode;
+          s.charger.baud = featureValue('defaultBaud', 115200, s); // Professional: picocom's own default
+          s.charger.volts = featureValue('psuStartVolts', 5, s);   // Professional: left at 12 V by a previous job
+        }
         s.llm.provider = k ? 'claude' : 'webllm';
         s.llm.claudeModel = claudeSel.value;
         s.llm.localModel = localSel.value;
@@ -95,12 +124,15 @@ export function showWelcome(onStart) {
     frame(
       h('h1.welcome-title', 'Operation Blackout'),
       h('p.welcome-sub', t('welcome.subtitle')),
+      h('section.mode-choice', { 'aria-label': t('mode.title') },
+        h('h3', t('mode.title')),
+        h('div.mode-cards', modeBtns)),
       h('div.welcome-grid',
         h('section.welcome-section',
           h('h3', t('welcome.briefing.title')),
           h('p', t('welcome.briefing.p1')),
-          h('p', t('welcome.briefing.p2')),
-          h('ul.equipment', ['eq.charger', 'eq.tap', 'eq.uart', 'eq.psu', 'eq.laptop'].map((k) => h('li', t(k))))),
+          briefP2,
+          equipList),
         h('section.welcome-section',
           h('h3', t('welcome.ai.title')),
           h('p.field-help', t('welcome.ai.help')),
@@ -119,7 +151,8 @@ export function showWelcome(onStart) {
   function renderResume() {
     setLang(store.state.lang || 'en');
     const elapsed = Date.now() - store.state.startedAt;
-    const done = Object.values(store.state.goals).filter(Boolean).length;
+    const order = goalOrder();
+    const done = order.filter((g) => store.state.goals[g]).length;
     const resume = () => {
       sound.unlock();
       // A session-only Claude key is gone after a browser restart: fall back to the local model.
@@ -136,7 +169,7 @@ export function showWelcome(onStart) {
     frame(
       h('h1.welcome-title', 'Operation Blackout'),
       h('p.welcome-sub', t('resume.title')),
-      h('p.resume-stats', t('resume.stats', { time: fmtDuration(elapsed), goals: done, hints: store.state.hintsUsed })),
+      h('p.resume-stats', t('resume.stats', { time: fmtDuration(elapsed), goals: done, total: order.length, hints: store.state.hintsUsed, mode: t(`mode.${getMode()}`) })),
       h('div.welcome-actions',
         h('button.btn.btn-ghost', { onclick: restart }, t('resume.new')),
         h('button.btn.btn-primary.btn-lg', { onclick: resume }, t('resume.continue'))));

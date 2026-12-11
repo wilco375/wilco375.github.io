@@ -1,5 +1,6 @@
 // Fictional CSMS data: charge points and seeded chat histories.
 import { WORLD, ADMIN_USER } from '../game/world.js';
+import { feature } from '../game/difficulty.js';
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -50,7 +51,7 @@ export const FLEET = (() => {
 
 // Earlier conversation of the administrator with VoltBot (seeded the first time it is opened).
 export function seedChat(username, lang) {
-  if (username !== ADMIN_USER.username) return [];
+  if (username !== ADMIN_USER.username || feature('noSeededChat')) return [];
   const day = 24 * 3600 * 1000;
   const base = Date.now() - 3 * day;
   const nl = lang === 'nl';

@@ -1,10 +1,18 @@
 // Network tap simulation: deterministic packet script for the charger.
 // Packets are encoded to real bytes (Ethernet/IPv4/UDP/TCP/DNS/DHCP/ARP/TLS records) for the hex view.
 import { WORLD } from '../game/world.js';
+import { feature } from '../game/difficulty.js';
 
 const enc = new TextEncoder();
 const BCAST_MAC = 'ff:ff:ff:ff:ff:ff';
 const NTP_IP = '192.0.2.123';
+const FW_IP = '198.51.100.23';   // documentation range (RFC 5737)
+const FW_HOST = 'fw.voltaris.energy';
+const MDNS_IP = '224.0.0.251';
+const MDNS_MAC = '01:00:5e:00:00:fb';
+const SSDP_IP = '239.255.255.250';
+const SSDP_MAC = '01:00:5e:7f:ff:fa';
+const FW_SHA256 = '9f2b6c1e4a7d38b05c6e91f2a4d7803be15c9a60d2f84e7b3a1c5d0e8f6279ab';
 const C = WORLD;
 // Friendly names for the simple view (see cap.n.* in the language files).
 const PARTY = {
@@ -110,17 +118,19 @@ function serverHelloFlight() {
 const appData = (n) => tlsRecord(0x17, randBytes(n));
 
 // ---------- packet construction ----------
-let tcpState = { cseq: 1000, sseq: 5000, port: 49732 };
+// A TCP stream carries its own endpoints and sequence numbers so several connections can coexist.
+const newStream = (cip, sip, port, sport, cseq, sseq, plain) => ({ cip, sip, port, sport, cseq, sseq, plain });
+let csmsStream = newStream(C.chargerIp, C.serverIp, 49732, 443, 1000, 5000, true);
 
 function mk(kind, o) {
   return { kind, ...o };
 }
 
 // Build frames for the charger's boot sequence starting at time t0 (seconds).
-function chargerSequence(t0) {
+function chargerSequence(t0, extra = false) {
   const xid = 0x6b8e21f4;
   const port = 49700 + Math.floor(rand() * 900);
-  tcpState = { cseq: Math.floor(rand() * 2 ** 31), sseq: Math.floor(rand() * 2 ** 31), port };
+  csmsStream = newStream(C.chargerIp, C.serverIp, port, 443, Math.floor(rand() * 2 ** 31), Math.floor(rand() * 2 ** 31), true);
   const s = [];
   s.push(mk('dhcp', { t: t0 + 0.0, op: 1, xid, type: 1, info: `DHCP Discover - Transaction ID 0x${xid.toString(16)}` }));
   s.push(mk('dhcp', { t: t0 + 0.12, op: 2, xid, type: 2, info: `DHCP Offer    - Transaction ID 0x${xid.toString(16)}` }));
@@ -128,23 +138,49 @@ function chargerSequence(t0) {
   s.push(mk('dhcp', { t: t0 + 0.21, op: 2, xid, type: 5, info: `DHCP ACK      - Transaction ID 0x${xid.toString(16)}` }));
   s.push(mk('arp', { t: t0 + 0.4, op: 1 }));
   s.push(mk('arp', { t: t0 + 0.41, op: 2 }));
-  s.push(...dnsPair(t0 + 0.6, 0x1a2b, 'pool.ntp.org', NTP_IP, 300));
+  if (extra) s.push(mk('mdns', { t: t0 + 0.5 }));
+  s.push(...dnsPair(t0 + 0.6, 0x1a2b, extra ? 'ntp.voltaris.energy' : 'pool.ntp.org', NTP_IP, 300, extra));
   s.push(mk('ntp', { t: t0 + 0.7, dir: 'out' }));
   s.push(mk('ntp', { t: t0 + 0.73, dir: 'in' }));
+  if (extra) s.push(...firmwareCheck(t0 + 0.8));
   s.push(...dnsPair(t0 + 1.3, 0x3f7c, C.domain, C.serverIp, 60));
   s.push(...tlsHandshake(t0 + 1.4));
   return s;
 }
 
-function dnsPair(t, id, name, answer, ttl) {
+function dnsPair(t, id, name, answer, ttl, quiet = false) {
   return [
-    mk('dns', { t, id, name, response: false }),
-    mk('dns', { t: t + 0.031, id, name, response: true, answer, ttl }),
+    mk('dns', { t, id, name, response: false, quiet }),
+    mk('dns', { t: t + 0.031, id, name, response: true, answer, ttl, quiet }),
   ];
 }
 
+// Plain-HTTP firmware update check (Professional mode only).
+function firmwareCheck(t) {
+  const st = newStream(C.chargerIp, FW_IP, 40000 + Math.floor(rand() * 20000), 80, Math.floor(rand() * 2 ** 31), Math.floor(rand() * 2 ** 31), false);
+  const req = ['GET /ac22/manifest.json HTTP/1.1', `Host: ${FW_HOST}`, 'User-Agent: chargerd/3.8.2', 'Accept: application/json', 'Connection: close'];
+  const body = `{"model":"AC22","latest":"3.8.2","url":"http://${FW_HOST}/ac22/fw-3.8.2.swu","sha256":"${FW_SHA256}"}`;
+  const res = ['HTTP/1.1 200 OK', 'Server: nginx', 'Content-Type: application/json', `Content-Length: ${body.length}`, 'Connection: close'];
+  return [
+    ...dnsPair(t, 0x5c11, FW_HOST, FW_IP, 300, true),
+    mk('tcp', { t: t + 0.05, dir: 'out', flags: 0x02, info: 'SYN' }),
+    mk('tcp', { t: t + 0.07, dir: 'in', flags: 0x12, info: 'SYN, ACK' }),
+    mk('tcp', { t: t + 0.071, dir: 'out', flags: 0x10, info: 'ACK' }),
+    mk('http', { t: t + 0.1, dir: 'out', headers: req, body: '', info: req[0] }),
+    mk('tcp', { t: t + 0.12, dir: 'in', flags: 0x10, info: 'ACK' }),
+    mk('http', { t: t + 0.15, dir: 'in', headers: res, body, info: 'HTTP/1.1 200 OK  (application/json)' }),
+    mk('tcp', { t: t + 0.17, dir: 'out', flags: 0x10, info: 'ACK' }),
+    mk('tcp', { t: t + 0.18, dir: 'out', flags: 0x11, info: 'FIN, ACK' }),
+    mk('tcp', { t: t + 0.2, dir: 'in', flags: 0x11, info: 'FIN, ACK' }),
+    mk('tcp', { t: t + 0.201, dir: 'out', flags: 0x10, info: 'ACK' }),
+  ].map((x) => ({ ...x, st }));
+}
+
+// Another device on the LAN (the router) announcing itself.
+const ssdpNotify = (t) => mk('ssdp', { t });
+
 function tlsHandshake(t) {
-  const st = tcpState;
+  const st = csmsStream;
   const out = [];
   out.push(mk('tcp', { t, dir: 'out', flags: 0x02, info: 'SYN' }));
   out.push(mk('tcp', { t: t + 0.028, dir: 'in', flags: 0x12, info: 'SYN, ACK' }));
@@ -160,20 +196,21 @@ function tlsHandshake(t) {
   out.push(mk('tls', { t: t + 0.3, dir: 'out', payload: appData(389), info: 'Application Data' }));
   out.push(mk('tls', { t: t + 0.36, dir: 'in', payload: appData(173), info: 'Application Data' }));
   out.push(mk('tcp', { t: t + 0.361, dir: 'out', flags: 0x10, info: 'ACK' }));
-  return out;
+  return out.map((x) => ({ ...x, st }));
 }
 
 function heartbeat(t) {
+  const st = csmsStream;
   return [
     mk('tls', { t, dir: 'out', payload: appData(61), info: 'Application Data' }),
     mk('tls', { t: t + 0.034, dir: 'in', payload: appData(93), info: 'Application Data' }),
     mk('tcp', { t: t + 0.035, dir: 'out', flags: 0x10, info: 'ACK' }),
-  ];
+  ].map((x) => ({ ...x, st }));
 }
 
 // Encode a packet spec into a display packet with bytes + protocol tree.
 function finalize(p) {
-  const st = tcpState;
+  const st = p.st;
   let bytes;
   let src;
   let dst;
@@ -185,18 +222,22 @@ function finalize(p) {
   let domainHit = false;
   let plain = null;  // plain-language description: {key, ...params} → cap.p.<key>
   let facts = [];    // [[cap.f.<key>, value]] shown in the simple detail panel
+  let ports = null;  // [src, dst] transport ports for tcp.port / udp.port filters
 
   const tcpFrame = (dir, flags, payload) => {
     const out = dir === 'out';
     const seq = out ? st.cseq : st.sseq;
     const ack = out ? st.sseq : st.cseq;
-    const seg = tcp(out ? st.port : 443, out ? 443 : st.port, seq, flags & 0x02 && !(flags & 0x10) ? 0 : ack, flags, payload);
-    const adv = payload.length + (flags & 0x02 ? 1 : 0);
+    const sp = out ? st.port : st.sport;
+    const dp = out ? st.sport : st.port;
+    const seg = tcp(sp, dp, seq, flags & 0x02 && !(flags & 0x10) ? 0 : ack, flags, payload);
+    const adv = payload.length + (flags & 0x03 ? 1 : 0);
     if (out) st.cseq = (st.cseq + adv) >>> 0; else st.sseq = (st.sseq + adv) >>> 0;
-    src = out ? C.chargerIp : C.serverIp;
-    dst = out ? C.serverIp : C.chargerIp;
-    l4 = { label: `Transmission Control Protocol, Src Port: ${out ? st.port : 443}, Dst Port: ${out ? 443 : st.port}, Seq: ${seq}, Len: ${payload.length}`, children: [
-      `Source Port: ${out ? st.port : 443}`, `Destination Port: ${out ? 443 : st.port}`, `Sequence Number (raw): ${seq}`,
+    src = out ? st.cip : st.sip;
+    dst = out ? st.sip : st.cip;
+    ports = [sp, dp];
+    l4 = { label: `Transmission Control Protocol, Src Port: ${sp}, Dst Port: ${dp}, Seq: ${seq}, Len: ${payload.length}`, children: [
+      `Source Port: ${sp}`, `Destination Port: ${dp}`, `Sequence Number (raw): ${seq}`,
       `Flags: 0x${flags.toString(16).padStart(3, '0')} (${tcpFlagNames(flags)})`, 'Window: 64240', '[Checksum Status: Unverified]'] };
     l4Len = 20;
     return ethernet(out ? C.routerMac : C.chargerMac, out ? C.chargerMac : C.routerMac, 0x0800, ipv4(src, dst, 6, seg, out ? 64 : 52));
@@ -256,6 +297,7 @@ function finalize(p) {
       if (!q) children.push({ label: 'Answers', open: true, children: [{ label: `${p.name}: type A, class IN, addr ${p.answer}`, open: true, children: [`Name: ${p.name}`, 'Type: A (1)', `Time to live: ${p.ttl} (${p.ttl} seconds)`, 'Data length: 4', `Address: ${p.answer}`] }] });
       app = { label: `Domain Name System (${q ? 'query' : 'response'})`, open: true, children };
       domainHit = p.name === C.domain;
+      if (p.quiet) { plain = null; facts = []; }
       break;
     }
     case 'ntp': {
@@ -272,12 +314,53 @@ function finalize(p) {
       app = { label: 'Network Time Protocol (NTP Version 4, ' + (out ? 'client)' : 'server)'), open: true, children: [`Mode: ${out ? 'client (3)' : 'server (4)'}`, `Peer Clock Stratum: ${out ? 'unspecified (0)' : 'secondary reference (2)'}`] };
       break;
     }
+    case 'mdns': {
+      const nm = dnsName('voltaris-ac22.local');
+      const msg = [0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 0, ...nm, 0, 1, 0x80, 1, ...u32(120), 0, 4, ...ip4(C.chargerIp)];
+      src = C.chargerIp;
+      dst = MDNS_IP;
+      bytes = ethernet(MDNS_MAC, C.chargerMac, 0x0800, ipv4(src, dst, 17, udp(5353, 5353, msg), 255));
+      proto = 'MDNS';
+      ports = [5353, 5353];
+      l4 = udpNode(5353, 5353, msg.length);
+      l4Len = 8;
+      info = 'Standard query response 0x0000 A voltaris-ac22.local A 192.168.1.42';
+      app = { label: 'Multicast Domain Name System (response)', open: true, children: ['Transaction ID: 0x0000', 'Flags: 0x8400 Standard query response, No error', 'Questions: 0', 'Answer RRs: 1',
+        { label: 'Answers', open: true, children: [{ label: `voltaris-ac22.local: type A, class IN, cache flush, addr ${C.chargerIp}`, open: true, children: ['Name: voltaris-ac22.local', 'Type: A (1) (Host Address)', 'Class: IN (0x0001), cache flush', 'Time to live: 120 (2 minutes)', 'Data length: 4', `Address: ${C.chargerIp}`] }] }] };
+      break;
+    }
+    case 'ssdp': {
+      const lines = ['NOTIFY * HTTP/1.1', `HOST: ${SSDP_IP}:1900`, 'CACHE-CONTROL: max-age=1800', `LOCATION: http://${C.router}:49152/rootDesc.xml`, 'NT: upnp:rootdevice', 'NTS: ssdp:alive', 'SERVER: Linux/4.14 UPnP/1.1 MiniUPnPd/2.1', 'USN: uuid:7c5e0c3a-1f2b-4a60-9d1e-3ca62f110801::upnp:rootdevice'];
+      const msg = str(lines.join('\r\n') + '\r\n\r\n');
+      src = C.router;
+      dst = SSDP_IP;
+      bytes = ethernet(SSDP_MAC, C.routerMac, 0x0800, ipv4(src, dst, 17, udp(1900, 1900, msg), 2));
+      proto = 'SSDP';
+      ports = [1900, 1900];
+      l4 = udpNode(1900, 1900, msg.length);
+      l4Len = 8;
+      info = 'NOTIFY * HTTP/1.1 ';
+      app = { label: 'Simple Service Discovery Protocol', open: true, children: [lines[0] + '\\r\\n', ...lines.slice(1).map((x) => x + '\\r\\n')] };
+      break;
+    }
+    case 'http': {
+      const out = p.dir === 'out';
+      const text = p.headers.join('\r\n') + '\r\n\r\n' + p.body;
+      bytes = tcpFrame(p.dir, 0x18, str(text));
+      proto = 'HTTP';
+      info = p.info;
+      const kids = p.headers.map((x, i) => (i === 0 ? { label: x + '\\r\\n', children: out ? ['Request Method: GET', 'Request URI: /ac22/manifest.json', 'Request Version: HTTP/1.1'] : ['Response Version: HTTP/1.1', 'Status Code: 200', 'Response Phrase: OK'] } : x + '\\r\\n'));
+      kids.push('\\r\\n');
+      if (!out) kids.push(`File Data: ${p.body.length} bytes`, `JavaScript Object Notation: application/json`);
+      app = { label: 'Hypertext Transfer Protocol', open: true, children: kids };
+      break;
+    }
     case 'tcp': {
       bytes = tcpFrame(p.dir, p.flags, []);
       proto = 'TCP';
       const out = p.dir === 'out';
-      info = `${out ? st.port : 443} → ${out ? 443 : st.port} [${p.info}] Win=64240 Len=0`;
-      plain = { key: p.info === 'SYN' ? 'tcpSyn' : p.info === 'SYN, ACK' ? 'tcpSynAck' : p.opened ? 'tcpOpen' : 'tcpAck' };
+      info = `${ports[0]} → ${ports[1]} [${p.info}] Win=64240 Len=0`;
+      if (st.plain) plain = { key: p.info === 'SYN' ? 'tcpSyn' : p.info === 'SYN, ACK' ? 'tcpSynAck' : p.opened ? 'tcpOpen' : 'tcpAck' };
       break;
     }
     case 'tls': {
@@ -335,7 +418,7 @@ function finalize(p) {
   if (app) { app.range = [off, len]; tree.push(app); }
 
   return {
-    time: p.t, src, dst, proto, len, info, bytes: Uint8Array.from(bytes), tree, domainHit,
+    time: p.t, src, dst, proto, len, info, bytes: Uint8Array.from(bytes), tree, domainHit, ports,
     plain, facts, from: PARTY[src] || null, to: PARTY[dst] || null,
   };
 }
@@ -355,7 +438,7 @@ function hexMac(b, o) {
   return Array.from(b.slice(o, o + 6), (x) => x.toString(16).padStart(2, '0')).join(':');
 }
 function protoStack(p) {
-  return ({ ARP: 'eth:ethertype:arp', DNS: 'eth:ethertype:ip:udp:dns', DHCP: 'eth:ethertype:ip:udp:dhcp', NTP: 'eth:ethertype:ip:udp:ntp', TCP: 'eth:ethertype:ip:tcp', 'TLSv1.2': 'eth:ethertype:ip:tcp:tls' })[p] || p;
+  return ({ MDNS: 'eth:ethertype:ip:udp:mdns', SSDP: 'eth:ethertype:ip:udp:ssdp', HTTP: 'eth:ethertype:ip:tcp:http', ARP: 'eth:ethertype:arp', DNS: 'eth:ethertype:ip:udp:dns', DHCP: 'eth:ethertype:ip:udp:dhcp', NTP: 'eth:ethertype:ip:udp:ntp', TCP: 'eth:ethertype:ip:tcp', 'TLSv1.2': 'eth:ethertype:ip:tcp:tls' })[p] || p;
 }
 
 // ---------- live capture ----------
@@ -370,6 +453,8 @@ export function createCapture(onPacket) {
   let onlineSince = null;
   let nextHeartbeat = 0;
   let nextDns = 0;
+  const extra = feature('captureExpertOnly');
+  let nextSsdp = extra ? 4 : Infinity;
 
   function schedule(specs) {
     pending.push(...specs);
@@ -378,6 +463,7 @@ export function createCapture(onPacket) {
 
   const timer = setInterval(() => {
     const t = now();
+    if (t >= nextSsdp) { schedule([ssdpNotify(t)]); nextSsdp = t + 30; }
     if (onlineSince != null) {
       if (t >= nextHeartbeat) { schedule(heartbeat(t)); nextHeartbeat = t + 10; }
       if (t >= nextDns) { schedule([...dnsPair(t, Math.floor(rand() * 0xffff), C.domain, C.serverIp, 60)]); nextDns = t + 60; }
@@ -396,7 +482,7 @@ export function createCapture(onPacket) {
       if (online && onlineSince == null) {
         onlineSince = now();
         // Short boot delay before the network comes up.
-        const seq = chargerSequence(onlineSince + NET_UP_DELAY).map((s) => ({ ...s, charger: true }));
+        const seq = chargerSequence(onlineSince + NET_UP_DELAY, extra).map((s) => ({ ...s, charger: true }));
         schedule(seq);
         nextHeartbeat = onlineSince + NET_UP_DELAY + 12;
         nextDns = onlineSince + NET_UP_DELAY + 61;
@@ -416,9 +502,9 @@ export function compileFilter(expr) {
   const e = expr.trim().toLowerCase();
   if (!e) return { valid: true, test: () => true };
   const protoMap = {
-    dns: ['DNS'], dhcp: ['DHCP'], bootp: ['DHCP'], arp: ['ARP'], ntp: ['NTP'],
-    tls: ['TLSv1.2'], ssl: ['TLSv1.2'], tcp: ['TCP', 'TLSv1.2'], udp: ['DNS', 'DHCP', 'NTP'],
-    ip: ['DNS', 'DHCP', 'NTP', 'TCP', 'TLSv1.2'], http: [], eth: null,
+    dns: ['DNS'], dhcp: ['DHCP'], bootp: ['DHCP'], arp: ['ARP'], ntp: ['NTP'], mdns: ['MDNS'], ssdp: ['SSDP'], http: ['HTTP'],
+    tls: ['TLSv1.2'], ssl: ['TLSv1.2'], tcp: ['TCP', 'TLSv1.2', 'HTTP'], udp: ['DNS', 'DHCP', 'NTP', 'MDNS', 'SSDP'],
+    ip: ['DNS', 'DHCP', 'NTP', 'MDNS', 'SSDP', 'TCP', 'TLSv1.2', 'HTTP'], eth: null,
   };
   if (e in protoMap) {
     const list = protoMap[e];
@@ -432,7 +518,7 @@ export function compileFilter(expr) {
   const port = e.match(/^(tcp|udp)\.port\s*==\s*(\d+)$/);
   if (port) {
     const n = Number(port[2]);
-    return { valid: true, test: (p) => p.info.includes(String(n)) || (n === 53 && p.proto === 'DNS') || (n === 443 && p.proto.startsWith('TLS')) };
+    return { valid: true, test: (p) => (p.ports ? p.ports.includes(n) : p.info.includes(String(n))) || (n === 53 && p.proto === 'DNS') || (n === 443 && p.proto.startsWith('TLS')) };
   }
   const contains = e.match(/^(?:frame|dns\.qry\.name|tls\.handshake\.extensions_server_name)\s+contains\s+"?([^"]+)"?$/);
   const needle = contains ? contains[1] : e;

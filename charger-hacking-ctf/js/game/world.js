@@ -20,6 +20,7 @@ export const USERS = {
   vlt004217: {
     username: 'vlt004217',
     password: 'vlt004217',
+    proPassword: 'Vx7q-2mKr-9Lt4', // Professional mode: only in /etc/chargerd/ocpp.conf
     id: '5d8e1f3a-6b2c-4e9d-a1f7-3c4b8e2d9f60',
     role: 'chargepoint',
     name: 'VLT-004217 (HomeCharge AC22)',

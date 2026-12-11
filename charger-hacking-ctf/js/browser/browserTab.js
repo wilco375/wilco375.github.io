@@ -5,6 +5,7 @@ import { t, onLangChange, applyI18n } from '../core/i18n.js';
 import { icon } from '../ui/icons.js';
 import { createEngine, normalizeInput, NEW_TAB } from './engine.js';
 import { createDevtools } from './devtools.js';
+import { store } from '../core/store.js';
 
 const SITE_ICON = '<svg viewBox="0 0 32 32" class="ico"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M18 5 9 18h6l-2 9 9-14h-6z" fill="#fde68a"/></svg>';
 
@@ -46,12 +47,13 @@ export function mountBrowser(root) {
       onmousedown: (e) => { if (e.button === 1) e.preventDefault(); },
       onauxclick: (e) => { if (e.button === 1) closeTab(tab); },
     }, tab.favEl, tab.titleEl, h('button.ch-tab-x', { onclick: (e) => { e.stopPropagation(); closeTab(tab); }, html: icon('x'), 'aria-label': 'close tab' }));
-    tab.devtools = createDevtools({ onClose: () => toggleDevtools(false), onOpenTab: (u) => openTab(u) });
+    tab.devtools = createDevtools({ onClose: () => toggleDevtools(false), onOpenTab: (u) => openTab(u), onResend: (req) => tab.engine.resend(req) });
     tab.engine = createEngine({
       host: tab.host,
       onLocation(u) {
         tab.href = u;
         if (tab === active) { editing = false; showLocation(); }
+        saveTabs();
       },
       onLog: (entry, kind) => tab.devtools.log(entry, kind),
       onLoading(loading) {
@@ -68,6 +70,7 @@ export function mountBrowser(root) {
     applyI18n(tab.devtools.el);
     if (!background || !active) activate(tab);
     tab.engine.navigate(href);
+    saveTabs();
     return tab;
   }
 
@@ -80,6 +83,7 @@ export function mountBrowser(root) {
     }
     editing = false;
     showLocation();
+    saveTabs();
     progress.classList.toggle('loading', tab.loading);
     updateNav();
     setTimeout(() => { if (active === tab && !tab.engine.url && tab.href === NEW_TAB) omni.focus(); }, 50);
@@ -95,6 +99,29 @@ export function mountBrowser(root) {
     // Closing the last tab leaves a fresh one instead of an empty window.
     if (!tabs.length) openTab(NEW_TAB);
     else if (tab === active) activate(tabs[Math.min(i, tabs.length - 1)]);
+    saveTabs();
+  }
+
+  // The open tabs (their current URL, not their history) are saved with the game, so "Resume"
+  // reopens them. Redirects are already followed, so e.g. /logout is saved as /login.
+  let restoring = false;
+  function saveTabs() {
+    if (restoring) return;
+    const hrefs = tabs.map((x) => x.href);
+    const act = Math.max(0, tabs.indexOf(active));
+    const cur = store.state.browser;
+    if (cur.activeTab === act && JSON.stringify(cur.tabs) === JSON.stringify(hrefs)) return;
+    store.update((st) => { st.browser.tabs = hrefs; st.browser.activeTab = act; });
+  }
+
+  function restoreTabs() {
+    const saved = (store.state.browser.tabs || []).filter((x) => typeof x === 'string' && x);
+    if (!saved.length) { openTab(NEW_TAB); return; }
+    const act = Math.min(Math.max(0, store.state.browser.activeTab | 0), saved.length - 1);
+    restoring = true;
+    saved.forEach((href, i) => openTab(href, { background: i !== act }));
+    activate(tabs[act]);
+    restoring = false;
   }
 
   function updateTitle(tab) {
@@ -157,7 +184,7 @@ export function mountBrowser(root) {
     for (const tab of tabs) { tab.devtools.refresh(); if (!tab.loading) updateTitle(tab); }
   });
   applyI18n(root);
-  openTab(NEW_TAB);
+  restoreTabs();
   toggleDevtools(true);
 
   return {
@@ -166,5 +193,6 @@ export function mountBrowser(root) {
       else if (!active.engine.url && active.href === NEW_TAB) setTimeout(() => omni.focus(), 50);
     },
     toggleDevtools: () => toggleDevtools(),
+    reload: () => active.engine.reload(),
   };
 }

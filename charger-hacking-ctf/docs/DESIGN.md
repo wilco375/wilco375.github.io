@@ -50,7 +50,7 @@ assets/textures/*.png          drawn in PhotoCraft (sources in assets/textures/s
 ## 3. Screens & flow
 
 1. **Language screen** (bilingual text): NL / EN buttons.
-2. **Setup screen**: optional Claude API key (+ "remember on this device"), Claude model
+2. **Setup screen**: difficulty cards (Quick / Standard / Professional), optional Claude API key (+ "remember on this device"), Claude model
    (Sonnet 5.5 default, Haiku 5.5 cheaper option), local model selector (Qwen2.5 1.5B default,
    Qwen2.5 0.5B / Llama 3.2 1B), WebGPU status, mission briefing, **Start**.
 3. **Start** → `requestFullscreen()`, timer starts, LLM warm-up begins in background.
@@ -64,13 +64,15 @@ Claude key falls back to the local model).
 
 ```js
 {
-  v: 1, lang: 'en'|'nl', startedAt, finishedAt, hintsUsed, revealed: {stepId: n}, shocks,
+  v: 1, lang: 'en'|'nl', difficulty: 'quick'|'standard'|'pro', startedAt, finishedAt, hintsUsed, revealed: {stepId: n}, shocks,
   llm: { provider: 'claude'|'webllm'|'scripted', claudeModel, localModel },
   goals: { domain: ts|null, creds: ts|null, login: ts|null, admin: ts|null, disable: ts|null },
-  charger: { mains, coverOpen, pcbExtracted, uart, psu, baud },
-  flags: { visitedSite, chatOpened, knowsAdmin, idor, triedLogin, pageDisabled },
-  browser: { cookies: [...], history: [...], chats: { [username]: [{role, text, ts}] },
-             disabled: { all: bool, ids: [] }, ownChargerState }
+  charger: { mains, coverOpen, pcbExtracted, uart, psu, baud, volts, wiring: null|{ adapterPin: boardPin } },
+  flags: { visitedSite, chatOpened, knowsAdmin, adminUuid, idor, triedLogin, pageDisabled,
+           missedBoot, ubootPrompt, rootShell, sawPassword },
+  browser: { cookies: [...], chats: { [username]: [{role, text, ts}] },
+             disabled: { all: bool, ids: [] }, ownShutdown,
+             tabs: [href, ...], activeTab }   // open browser tabs (current URL each), reopened on resume
 }
 ```
 
@@ -283,9 +285,16 @@ admin:   !knowsAdmin → chat_admin ; !idor → idor ; else cookie_swap
 disable: disable_all
 ```
 
-Each step has 2–4 hints (EN+NL) from vague to explicit. The hint panel shows the current step,
-revealed hints, and "Show next hint (n/m)"; a goal selector lets the player read other goals'
-hints. Revealing increments `hintsUsed` once per hint.
+Quick and Professional have their own step lists (`STEPS_BY_MODE`): Quick `creds` covers
+disassembly + reading the log, Quick `admin` is `chat_admin → cookie_swap`; Professional `creds`
+adds `fix_wiring → set_baud → stop_autoboot → read_env` and `login` adds
+`root_shell → find_password`. Hints are shared with Standard; `MODE_HINTS` only overrides the
+steps whose hints must differ (by reference to the Standard hints where possible).
+
+Each step has 2–4 hints (EN+NL) from vague to explicit. The hint panel shows the revealed hints for the
+current step and "Show next hint (n/m)", without the step's title (it would give the answer away
+for free); a goal selector lets the player read other goals' hints, where a step is labelled
+"Step n" until one of its hints has been revealed. Revealing increments `hintsUsed` once per hint.
 
 ## 9. Ending (`js/ui/ending.js`)
 
@@ -296,6 +305,55 @@ hints used, shocks, and a table "Weakness → what you did → how to prevent it
 secrets in logs, weak/default credentials, chatbot leaking data & prompt injection, IDOR,
 predictable session tokens, unlimited bulk actions without 4-eyes/grid-aware safeguards).
 "Play again" clears state.
+
+"Share result" (`js/ui/shareCard.js`) draws a 1200×630 results card on a canvas (difficulty, time,
+hints, shocks and the attack chain, no player data) and opens a dialog to download it as PNG, share
+it with the device's share sheet (Web Share API, only where files can be shared), or post a text
+with a link to the game on LinkedIn, X, Facebook or WhatsApp. Those sites only take text and a
+link, so the image has to be attached by hand.
+
+## 9a. Difficulty (`js/game/difficulty.js`)
+
+The mode is chosen on the setup screen and stored in `state.difficulty`; `reset()` keeps it.
+`difficulty.js` imports only the store and defines per mode:
+
+- `GOALS`: Quick `creds, login, admin, disable`; Standard/Professional all five.
+- `DEBRIEF`: which "weakness" rows the ending shows (`end.v1`–`end.v10`).
+- `EQUIPMENT`: Quick has no network tap.
+- `FEATURES`: switches read with `feature(name)` / `featureValue(name, fallback)`. They must be
+  truthy to switch something on (absent = Standard behaviour).
+
+| Feature | Mode | Effect |
+|---|---|---|
+| `noCapture` | Quick | Charger tab without the capture pane |
+| `bootLeaksAll` | Quick | Boot log prints `ocpp_url` and the plain password |
+| `uartLateReplay` | Quick | Connecting the UART late restarts the boot |
+| `botLeaksUuid` | Quick | Prompt injection also reveals the admin UUID |
+| `headerSelectsAll` | Quick | Header checkbox selects the whole fleet |
+| `captureExpertOnly` | Pro | Wireshark view only, extra noise and decoy domains |
+| `domainByVisit` | Pro | Goal 1 only by visiting the domain |
+| `uartWiring` | Pro | Draw the jumper wires adapter → J4 by hand; `analyseWiring()` decides whether the console can read (RXD→TX), type (TXD→RX) and has a common ground |
+| `psuVoltage`, `psuStartVolts` | Pro | Adjustable bench supply (starts at 12 V): > 5.5 V shows the over-voltage popup, < 4.5 V the board does not start |
+| `defaultBaud` | Pro | Terminal starts at 9600 |
+| `quietBoot` | Pro | No provisioning block; 2 s autoboot countdown |
+| `rootShellPassword` | Pro | Password is `proPassword`, only in `/etc/chargerd/ocpp.conf` |
+| `noChatPopout`, `noSeededChat` | Pro | No pop-out button; admin chat starts empty |
+| `jsonSession` | Pro | Session cookie is base64url JSON `{uid, role, iat}` |
+| `devConsole` | Pro | DevTools gets a Console tab; code runs in a sandboxed iframe (opaque origin), so it cannot read game state |
+| `pageOnlyBulk` | Pro | No "select all" banner; `scope:"all"` only via DevTools *Edit and resend* |
+
+Mode-specific text uses `tm(key, mode)` (`js/core/i18n.js`), which prefers `"<key>.<mode>"` and
+falls back to `key`; e.g. `goal.login.title.pro`, `end.v7.did.quick`.
+
+The workbench rules (wiring analysis, supply limits) live in `js/charger/bench.js` (pure) and the
+two dialogs in `js/charger/benchDialogs.js`.
+
+The U-Boot prompt and the BusyBox root shell are simulated in `js/charger/firmware.js` (pure, no
+DOM): `ubootExec(line, env)` supports `printenv`, `setenv`, `saveenv`, `run`, `boot`, `${var}`
+expansion and `;`; `initFromBootargs()` takes the last `init=` (as Linux does; the default
+bootargs end in `init=/sbin/init`) and decides between a normal boot, `init=/bin/sh` and a
+kernel panic; `shellExec(line, sh)` offers `ls`, `cd`, `cat`, `grep`, `find`, pipes etc. on a
+small in-memory file system.
 
 ## 10. Internationalisation
 
