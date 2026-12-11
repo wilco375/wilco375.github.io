@@ -11,8 +11,8 @@ const H = 630;
 const SANS = '"Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Consolas, monospace';
 
-// The page the game is played on (no query or hash), used as the link in shared posts.
-const gameUrl = () => `${location.origin}${location.pathname}`;
+// Public home of the game: the link in shared posts.
+export const GAME_URL = 'https://hackacharger.wilcovanbeijnum.nl/';
 
 function results(s) {
   const mode = getMode(s);
@@ -165,7 +165,7 @@ export async function openShareDialog(s) {
   const name = `operation-blackout-${new Date(s.finishedAt || Date.now()).toISOString().slice(0, 10)}.png`;
   const file = new File([blob], name, { type: 'image/png' });
   const text = shareText(s);
-  const url = gameUrl();
+  const url = GAME_URL;
   const enc = encodeURIComponent;
   const canShareFile = !!navigator.canShare?.({ files: [file] });
 

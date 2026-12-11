@@ -4,6 +4,7 @@ import { store, claudeKey } from '../core/store.js';
 import { t, tm, setLang } from '../core/i18n.js';
 import { sound } from '../core/sound.js';
 import { LOCAL_MODELS, CLAUDE_MODELS, detectWebGPU } from '../llm/llm.js';
+import { credit } from './credit.js';
 import { MODES, getMode, goalOrder, equipment, modeGoalCount, featureValue } from '../game/difficulty.js';
 
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M35 12 20 36h11l-3 16 16-25H33z" fill="currentColor"/></svg>`;
@@ -28,7 +29,7 @@ export function showWelcome(onStart) {
   function frame(...content) {
     root.replaceChildren(
       h('div.welcome-bg'),
-      h('div.welcome-card', h('div.welcome-logo', { html: LOGO }), ...content));
+      h('div.welcome-card', h('div.welcome-logo', { html: LOGO }), ...content, credit()));
   }
 
   function renderLanguage() {

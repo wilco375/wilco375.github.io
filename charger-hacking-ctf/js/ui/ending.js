@@ -6,6 +6,7 @@ import { getMode, debriefRows } from '../game/difficulty.js';
 import { sound } from '../core/sound.js';
 import { openShareDialog } from './shareCard.js';
 import { icon } from './icons.js';
+import { credit } from './credit.js';
 
 let running = false;
 
@@ -61,7 +62,8 @@ function showResults(overlay) {
     h('p.muted.small', t('end.realism')),
     h('div.results-actions',
       h('button.btn', { onclick: () => { overlay.remove(); running = false; } }, t('end.close')),
-      h('button.btn.btn-primary.btn-lg', { onclick: () => { store.reset(); location.reload(); } }, t('end.again'))));
+      h('button.btn.btn-primary.btn-lg', { onclick: () => { store.reset(); location.reload(); } }, t('end.again'))),
+    credit());
   overlay.append(card);
   requestAnimationFrame(() => card.classList.add('show'));
 }

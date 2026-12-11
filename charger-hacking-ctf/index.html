@@ -4,8 +4,62 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Operation Blackout — Charger Hacking CTF</title>
-  <meta name="description" content="A browser-based CTF: hack a (simulated) EV charging station and its back-office.">
+  <meta name="description" content="Free browser-based hacking game (CTF): hack a simulated EV charging station via UART and network traffic, take over its back-office with prompt injection and session hijacking, and trigger a blackout. In English and Dutch.">
+  <meta name="keywords" content="CTF, capture the flag, EV charger hacking, laadpaal hacken, OCPP, UART, IoT security, prompt injection, IDOR, cybersecurity game, security awareness">
+  <meta name="author" content="Wilco van Beijnum">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070b14">
+  <link rel="canonical" href="https://hackacharger.wilcovanbeijnum.nl/">
+  <!-- Operation Blackout © Wilco van Beijnum · https://github.com/wilco375/Charger-Hacking-CTF
+       Licensed under the MIT License with Attribution (see LICENSE): keep the visible credit.
+       Self-hosting? Change the absolute URLs below (canonical, og:*, twitter:*, JSON-LD). -->
+
+  <!-- Open Graph (LinkedIn, Facebook, WhatsApp, Slack, Teams, …) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Operation Blackout">
+  <meta property="og:url" content="https://hackacharger.wilcovanbeijnum.nl/">
+  <meta property="og:title" content="Operation Blackout — Can you hack a charging station?">
+  <meta property="og:description" content="Free browser CTF: hack an EV charger, take over its back-office and take down the power grid. Hardware, network and web hacking in 15–45 minutes. English and Dutch.">
+  <meta property="og:image" content="https://hackacharger.wilcovanbeijnum.nl/assets/og-image.jpg">
+  <meta property="og:image:secure_url" content="https://hackacharger.wilcovanbeijnum.nl/assets/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Operation Blackout: Charger Hacking CTF. Hack an EV charger, take over its back-office and take down the power grid.">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="nl_NL">
+
+  <!-- X / Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Operation Blackout — Can you hack a charging station?">
+  <meta name="twitter:description" content="Free browser CTF: hack an EV charger, take over its back-office and take down the power grid.">
+  <meta name="twitter:image" content="https://hackacharger.wilcovanbeijnum.nl/assets/og-image.jpg">
+  <meta name="twitter:image:alt" content="Operation Blackout: Charger Hacking CTF">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["VideoGame", "WebApplication"],
+    "name": "Operation Blackout: Charger Hacking CTF",
+    "alternateName": "Laadpaal hacking CTF",
+    "url": "https://hackacharger.wilcovanbeijnum.nl/",
+    "image": "https://hackacharger.wilcovanbeijnum.nl/assets/og-image.jpg",
+    "description": "A free browser-based capture-the-flag game: hack a simulated EV charging station via UART and network traffic, take over its back-office with prompt injection and session hijacking, and trigger a (simulated) blackout.",
+    "genre": ["Educational", "Puzzle", "Cybersecurity"],
+    "gamePlatform": "Web browser",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any (modern web browser)",
+    "inLanguage": ["en", "nl"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "author": { "@type": "Person", "name": "Wilco van Beijnum", "url": "https://github.com/wilco375" },
+    "codeRepository": "https://github.com/wilco375/Charger-Hacking-CTF",
+    "license": "https://github.com/wilco375/Charger-Hacking-CTF/blob/main/LICENSE"
+  }
+  </script>
+
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/charger.css">
   <link rel="stylesheet" href="css/browser.css">
@@ -19,7 +73,11 @@
   </script>
 </head>
 <body>
-  <noscript>This game needs JavaScript. · Deze game heeft JavaScript nodig.</noscript>
+  <noscript>
+    <h1>Operation Blackout: Charger Hacking CTF</h1>
+    <p>A free browser-based hacking game: hack a simulated EV charging station, take over its back-office and trigger a blackout.</p>
+    <p>This game needs JavaScript. · Deze game heeft JavaScript nodig.</p>
+  </noscript>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hackacharger.wilcovanbeijnum.nl/sitemap.xml

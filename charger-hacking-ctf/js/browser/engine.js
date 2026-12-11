@@ -75,6 +75,7 @@ export function createEngine({ host, onLocation, onLog, onLoading, onOpenTab }) 
   async function request({ method = 'GET', url, body = null, headers = {}, type, initiator, frame }) {
     const entry = {
       id: ++seq, method, url: url.href, type, initiator: initiator || 'Other', status: null, statusText: '',
+      mainFrame: !!frame?.isMain,
       reqHeaders: [], resHeaders: [], reqBody: body, resBody: '', size: 0, time: 0, pending: true, t0: performance.now(),
     };
     onLog(entry, 'add');

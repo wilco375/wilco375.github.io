@@ -4,6 +4,8 @@ A browser-based capture-the-flag game for colleagues: hack a (simulated) Europea
 station, take over its back-office, and trigger a (simulated) blackout. Bilingual (NL/EN), no
 backend, hostable on GitHub Pages.
 
+**Play it online: <https://hackacharger.wilcovanbeijnum.nl>**
+
 > All companies, people, domains, IDs and systems in the game are **fictional**
 > (`csms.voltaris.energy`, "Voltaris", "Henk Jansen", …). Nothing in the game contacts them.
 
@@ -44,6 +46,18 @@ python3 -m http.server 8080
 
 Then open <http://localhost:8080>. A recent Chrome or Edge is recommended (WebGPU for the local
 chatbot model); Firefox and Safari work with the offline chatbot fallback.
+
+### Live deployment
+
+The public copy runs at <https://hackacharger.wilcovanbeijnum.nl>: a static `nginx:alpine`
+container behind Caddy (automatic HTTPS). Only the files the game needs are deployed:
+`index.html`, `robots.txt`, `sitemap.xml`, `css/`, `js/` and `assets/`. The share links on the results page point to this URL
+(`GAME_URL` in [js/ui/shareCard.js](js/ui/shareCard.js)).
+
+`index.html` carries the search and social-media metadata (description, canonical URL, Open Graph,
+X/Twitter card and schema.org JSON-LD) with absolute URLs to this domain; change them, together
+with `robots.txt`, `sitemap.xml` and `GAME_URL`, when you host the game elsewhere. The preview image
+`assets/og-image.jpg` (1200×630) is rendered from [tools/og-image.html](tools/og-image.html).
 
 ### Publishing on GitHub Pages
 
@@ -123,3 +137,11 @@ states, views and picking in a WebGL-capable browser.
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): requirements
 - [docs/DESIGN.md](docs/DESIGN.md): architecture and game design
 - [docs/SOLUTION.md](docs/SOLUTION.md): organiser walkthrough (spoilers)
+
+## License
+
+[MIT License with Attribution](LICENSE) © Wilco van Beijnum. You may use, modify and host this game
+(also commercially), provided you keep the copyright notice and, in any deployed or redistributed
+version, a visible credit in the game's interface naming **Wilco van Beijnum** with a link to
+<https://github.com/wilco375/Charger-Hacking-CTF>. The built-in credit on the start screen and the
+results page ([js/ui/credit.js](js/ui/credit.js)) satisfies this when left in place.

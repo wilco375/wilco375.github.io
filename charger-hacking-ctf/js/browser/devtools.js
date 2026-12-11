@@ -64,8 +64,8 @@ export function createDevtools({ onClose, onOpenTab, onResend }) {
   const cookieBody = h('tbody');
   const cookiePreview = h('div.dt-cookie-preview');
   let selCookie = -1;
-  // Origins this tab has loaded (kept across network-log clears) — the sidebar only lists those and cookie domains.
-  const visited = new Set();
+  // Origin of the page this tab currently shows: the sidebar lists only that one, and only its cookies are shown.
+  let currentOrigin = null;
   const originList = h('div.dt-app-origins');
   const cookiePane = h('div.dt-pane.dt-cookies',
     h('div.dt-app',
@@ -282,9 +282,9 @@ export function createDevtools({ onClose, onOpenTab, onResend }) {
   function renderCookies() {
     const list = jar.all();
     shownCookies = JSON.stringify(list);
-    const hosts = new Set([...visited].map((o) => new URL(o).hostname));
-    const shown = (c) => [...hosts].some((hn) => hn.endsWith(c.domain));
-    originList.replaceChildren(...[...visited].map((o, i) => h(`div.dt-app-item.sub${i === 0 ? '.active' : ''}`, o)));
+    const host = currentOrigin ? new URL(currentOrigin).hostname : null;
+    const shown = (c) => !!host && host.endsWith(c.domain);
+    originList.replaceChildren(...(currentOrigin ? [h('div.dt-app-item.sub.active', currentOrigin)] : []));
     const rows = list.map((c, i) => {
       if (!shown(c)) return null;
       const name = h('td.dt-edit-cell', { ondblclick: () => startEdit(name, i, 'name') }, c.name);
@@ -318,8 +318,8 @@ export function createDevtools({ onClose, onOpenTab, onResend }) {
   }
 
   function addCookie() {
-    if (!visited.size) return;
-    jar.add({ name: 'name', value: 'value', domain: new URL([...visited][0]).hostname });
+    if (!currentOrigin) return;
+    jar.add({ name: 'name', value: 'value', domain: new URL(currentOrigin).hostname });
     selCookie = jar.all().length - 1;
     renderCookies();
   }
@@ -352,7 +352,12 @@ export function createDevtools({ onClose, onOpenTab, onResend }) {
         if (navigation && !preserve) { entries.length = 0; selected = null; renderDetail(); }
         entries.push(entry);
         if (entry.initiator === 'DevTools') { selected = entry; detailTab = 'response'; }
-        try { visited.add(new URL(entry.url).origin); } catch { /* non-http URL */ }
+        if (entry.type === 'document' && entry.mainFrame) {
+          try {
+            const origin = new URL(entry.url).origin;
+            if (origin !== currentOrigin) { currentOrigin = origin; selCookie = -1; }
+          } catch { /* non-http URL */ }
+        }
         if (pane === 'cookies') renderCookies();
       }
       renderList();
